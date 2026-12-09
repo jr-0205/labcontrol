@@ -4,7 +4,7 @@ Aplicación web para administrar el inventario de los laboratorios y controlar e
 de equipos (laptops, proyectores, cables, herramientas).
 
 **Repositorio:** <https://github.com/jr-0205/labcontrol>
-**Estado:** Sprint 0 completado — siguiente: Sprint 1 (análisis del problema).
+**Estado:** Sprints 0–2 completados — siguiente: Sprint 3 (arquitectura).
 
 > Este README se reescribirá en el Sprint 8 con la instalación definitiva, variables de
 > entorno y usuarios de prueba. La versión actual describe el proyecto y cómo se documenta.
@@ -36,6 +36,8 @@ Toda la planeación y la evidencia del proceso vive en `docs/`.
 | [`docs/BITACORA.md`](docs/BITACORA.md) | Índice de avances e informes |
 | [`docs/DECISIONES.md`](docs/DECISIONES.md) | Registro de decisiones técnicas y de gobernanza |
 | [`docs/interacciones_ia.md`](docs/interacciones_ia.md) | Evidencia de prompts y respuestas de la IA |
+| [`docs/ANALISIS_PROBLEMA.md`](docs/ANALISIS_PROBLEMA.md) | Sprint 1: problema, RF, RNF y reglas de negocio |
+| [`docs/matriz_actores.md`](docs/matriz_actores.md) | Sprint 2: actores, permisos y gobernanza |
 | [`docs/GUIA_ENTORNO.md`](docs/GUIA_ENTORNO.md) | Entorno verificado y flujo de trabajo con IA |
 | [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
 | [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |

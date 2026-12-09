@@ -21,6 +21,7 @@ con un subagente de OpenCode. La evidencia se conserva igual; solo cambia la her
 | ID | Fecha | Sprint | Tema | Herramienta | Resultado |
 |---|---|---|---|---|---|
 | IC-001 | 2026-12-09 | 1 | Análisis del problema | Subagente OpenCode | Ver entrada |
+| IC-002 | 2026-12-09 | 2 | Matriz de actores y permisos | Subagente OpenCode | Ver entrada |
 
 ---
 
@@ -72,6 +73,74 @@ con un subagente de OpenCode. La evidencia se conserva igual; solo cambia la her
 - Documento: `docs/ANALISIS_PROBLEMA.md` v1.1
 - Prompt completo: `docs/avances/2026-12-09_sprint-1_analisis.md` §4
 - Commit: `c252bd9`
+
+---
+
+## IC-002 · Matriz de actores y permisos
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 2026-12-09 |
+| Sprint / tarea | Sprint 2 |
+| Herramienta | Subagente de OpenCode (`general`) |
+| Archivo generado | `docs/matriz_actores.md` |
+
+**Prompt enviado**
+
+```text
+Actúa como analista de sistemas y diseñador de permisos. Sprint 2 de LabControl: matriz de
+actores, responsabilidades y permisos. Sin código, stack ni arquitectura. Contexto en
+ANALISIS_PROBLEMA.md, PLAN_PROYECTO.md y DECISIONES.md.
+
+Decisiones cerradas que debía documentar sin cambiar: G-01 (solo el docente del grupo
+autoriza; el admin reasigna), G-02 (solo docente o admin anulan una AUTORIZADA), G-03 (baja
+administrativa solo admin; baja por revisión encargado/admin), G-04 (daño lo marca el
+encargado), G-05 (48 h hábiles), G-06 (sin auditor separado), G-07 (encargado/admin liberan
+EN_REVISION), Q-03 (devolución total), Q-04 (atraso sin bloqueo), Q-05 (incidencias de
+cualquier autenticado), Q-07 (lunes a viernes), Q-08 (máximo 2 solicitudes activas, RN-17)
+y roles excluyentes.
+
+Entregable: docs/matriz_actores.md con actores, responsabilidades, decisiones cerradas,
+matriz de operaciones por rol, matriz actor × módulo, visibilidad own/grupo/global,
+criterios 401/403/404/409, al menos 6 conflictos resueltos, trazabilidad RF-01…RF-20 y
+pendientes. Cada permiso debía ser verificable. Solo podía crear ese archivo.
+```
+
+**Resumen de la respuesta**
+
+- 11 secciones, 28 operaciones × 4 roles, matriz actor × módulo y reglas de visibilidad.
+- 11 conflictos resueltos (docente-alumno, admin autorizando, doble entrega, IDOR, etc.).
+- Detectó 9 inconsistencias en los documentos anteriores: G-02 contradictoria, RN-03
+  ambiguo, RN-10 "opcional", roles "por definir", Q-01…Q-08 abiertas, entre otras.
+
+**Evaluación propia**
+
+| Aspecto | Valoración | Comentario |
+|---|---|---|
+| ¿Responde al pedido? | Sí | Cobertura completa y verificable |
+| ¿Inventa alcance? | No | Respetó decisiones y reglas |
+| ¿Detecta contradicciones? | Sí | 9 hallazgos útiles |
+| ¿Mantiene separación de funciones? | Sí | Docente no entrega, admin no autoriza |
+| ¿Los permisos son comprobables? | Sí | Códigos esperados por operación |
+
+**Correcciones solicitadas a la IA**
+
+1. Añadir activar usuario, gestionar grupos y reasignar solicitud.
+2. Eliminar autorreferencias en la tabla de trazabilidad.
+3. Corregir el origen de RN-14 (citaba G-05).
+4. Reducir la auditoría de intentos denegados a log del servidor.
+5. Incorporar RN-18…RN-21 al análisis, no dejarlas como propuesta.
+
+**Decisión del equipo**
+
+- Aceptado con cambios. Se cerraron G-01…G-11 y D-09 en `DECISIONES.md`, se incorporaron
+  RN-17…RN-21 al análisis y se corrigieron las contradicciones detectadas.
+
+**Evidencia**
+
+- Documento: `docs/matriz_actores.md` v1.1
+- Avance: `docs/avances/2026-12-09_sprint-2_actores.md`
+- Commit: pendiente
 
 ---
 

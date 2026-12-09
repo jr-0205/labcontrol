@@ -79,16 +79,21 @@ Estas decisiones están **abiertas** hasta que se cierren en `docs/DECISIONES.md
 
 ### 2.2 Decisiones de gobernanza (Sprint 2)
 
-| ID | Pregunta | Propuesta inicial |
+| ID | Pregunta | Decisión (cerrada en Sprint 2) |
 |---|---|---|
-| G-01 | ¿Docente autoriza solicitudes de otros grupos? | Solo de sus grupos/cursos asignados; admin puede delegar |
-| G-02 | ¿Alumno cancela una solicitud ya autorizada? | No; solo el docente/encargado puede anularla |
-| G-03 | ¿Quién da de baja un equipo? | Administrador (baja lógica, nunca física si tiene historial) |
-| G-04 | ¿Quién marca un equipo como dañado? | Encargado al recibir; el docente solo reporta una incidencia |
-| G-05 | ¿Qué pasa si el docente no responde? | La solicitud caduca a las 48 h hábiles (configurable) |
-| G-06 | ¿Actor auditor/coordinador? | El administrador cumple el rol de auditoría en v1 |
+| G-01 | ¿Docente autoriza solicitudes de otros grupos? | Solo alumnos de sus grupos; el administrador reasigna, no autoriza |
+| G-02 | ¿Alumno cancela una solicitud ya autorizada? | No; solo el docente asignado o el administrador, antes de la entrega y con motivo |
+| G-03 | ¿Quién da de baja un equipo? | El administrador para la baja administrativa; vía revisión de `EN_REVISION`, también el encargado |
+| G-04 | ¿Quién marca un equipo como dañado? | El encargado al recibir; alumno y docente solo reportan una incidencia |
+| G-05 | ¿Qué pasa si el docente no responde? | La solicitud pasa a `VENCIDA` a las 48 h hábiles (configurable) |
+| G-06 | ¿Actor auditor/coordinador? | No en la v1; el administrador cumple la auditoría |
+| G-07 | ¿Quién libera un equipo `EN_REVISION`? | El encargado o el administrador, con observación |
+| G-08 | ¿La devolución es total o parcial? | Total por solicitud en la v1 |
+| G-09 | ¿Qué pasa si se atrasa la devolución? | Se marca "atrasado" y se registra; no bloquea ni cambia el estado |
+| G-10 | ¿Quién reporta incidencias? | Cualquier usuario autenticado; el encargado valida |
+| G-11 | ¿Límite de solicitudes activas? | Máximo 2 por alumno (configurable) |
 
-Estas respuestas se validan con la IA y se documentan en `docs/matriz_actores.md`.
+Estas decisiones se cerraron en el Sprint 2; el detalle y su efecto en permisos están en `docs/matriz_actores.md` y en `docs/DECISIONES.md`.
 
 ---
 
@@ -103,6 +108,9 @@ Estas respuestas se validan con la IA y se documentan en `docs/matriz_actores.md
 - Autorización/rechazo por parte del docente.
 - Registro de entrega y devolución por el encargado.
 - Registro de equipos dañados y paso a "en revisión".
+- Anulación de solicitudes autorizadas por el docente o el administrador, antes de la entrega.
+- Límite configurable de 2 solicitudes activas por alumno.
+- Incidencias reportables por cualquier usuario autenticado (sin cambiar el estado del equipo).
 - Historial de movimientos y auditoría básica.
 - Panel de administración de usuarios e inventario.
 
@@ -172,15 +180,15 @@ stateDiagram-v2
 |---|---|---|
 | **RN-01** | Un equipo solo se presta si está `DISPONIBLE` | Backend + frontend |
 | **RN-02** | El alumno solo ve y cancela **sus** solicitudes, y solo si están `PENDIENTE` | Backend (ownership) + UI |
-| **RN-03** | Solo el docente asignado (o admin con permiso) autoriza; nadie se autoriza a sí mismo | Backend (rol + asignación) |
+| **RN-03** | Solo el docente asignado del grupo autoriza o rechaza; el administrador solo reasigna, no autoriza; nadie se autoriza a sí mismo | Backend (rol + asignación) |
 | **RN-04** | Solo el encargado registra entregas y devoluciones | Backend (rol) |
 | **RN-05** | Devolución dañada ⇒ equipo pasa a `EN_REVISION` y no se puede prestar | Backend (transacción) |
 | **RN-06** | Un equipo con préstamo activo no se puede eliminar (baja lógica) | Backend + BD |
 | **RN-07** | Todo cambio de estado genera un `Movimiento` (quién, cuándo, de→a, observación) | Backend (servicio central) |
 | **RN-08** | Máximo **3 equipos** por solicitud (configurable) y fecha de devolución obligatoria y futura | Backend (validación) + UI |
 | **RN-09** | Una solicitud no puede tener equipos repetidos | Backend (validación) |
-| **RN-10** | Una solicitud `PENDIENTE` caduca a las 48 h hábiles sin respuesta | Job/consulta (opcional v1) |
-| **RN-11…RN-16** | Ampliación definida en el análisis: baja lógica no solicitable, salida controlada de `EN_REVISION`, parámetros solo del administrador, usuario desactivado, historial inmutable y exclusividad de préstamo activo | `docs/ANALISIS_PROBLEMA.md` §9 |
+| **RN-10** | Una solicitud `PENDIENTE` caduca a las 48 h hábiles (lunes a viernes, sin feriados, configurable) | Job/consulta (obligatorio v1) |
+| **RN-11…RN-21** | Ampliación definida en el análisis y el Sprint 2: baja lógica, salida controlada de `EN_REVISION`, parámetros, usuario desactivado, historial inmutable, exclusividad de préstamo, límite de solicitudes activas, devolución total, atraso, incidencias y anulación de autorizadas | `docs/ANALISIS_PROBLEMA.md` §9 y `docs/matriz_actores.md` §10 |
 
 > RN-08, RN-09 y RN-10 son parámetros: si el profesor pide otro valor, se cambia sin tocar el código.
 

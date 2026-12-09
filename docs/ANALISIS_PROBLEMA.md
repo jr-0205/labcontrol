@@ -2,12 +2,12 @@
 
 | Campo | Contenido |
 |---|---|
-| Versión | 1.1 (revisado por el equipo) |
+| Versión | 1.2 (decisiones del Sprint 2 incorporadas) |
 | Fecha | 2026-12-09 |
 | Sprint | 1 — Análisis del problema |
 | Estado | Revisado por el equipo — pendiente de aprobación final |
 | Depende de | `docs/PLAN_PROYECTO.md` (visión, flujo central y reglas RN-01…RN-10) |
-| No cubre | Permisos detallados (Sprint 2), arquitectura (Sprint 3), stack (Sprint 4), plan de tareas (Sprint 5) |
+| No cubre | Permisos detallados (ver `docs/matriz_actores.md`), arquitectura (Sprint 3), stack (Sprint 4), plan de tareas (Sprint 5) |
 
 ---
 
@@ -95,9 +95,10 @@ Diseñar y poner en operación una aplicación web que centralice el inventario 
 - Administración de usuarios: alta, edición, activación, desactivación y asignación de rol.
 - Catálogo de categorías y registro de equipos con código de inventario único, nombre, categoría y estado.
 - Consulta de inventario y disponibilidad, con filtros por categoría, estado y texto.
-- Solicitud de préstamo con uno a tres equipos, motivo y fecha de devolución futura.
+- Solicitud de préstamo con uno a tres equipos, motivo y fecha de devolución futura, con un máximo de dos solicitudes activas por alumno.
+- Anulación de una solicitud autorizada por el docente asignado o el administrador, antes de la entrega y con motivo.
 - Autorización o rechazo de solicitudes por parte del docente asignado, con observación.
-- Registro de entrega y de devolución por parte del encargado.
+- Registro de entrega y de devolución total por solicitud (con resultado individual por equipo) por parte del encargado.
 - Registro de devolución con daño y paso del equipo a revisión.
 - Registro del resultado de la revisión de un equipo dañado: vuelve a disponible o se da de baja.
 - Historial de movimientos con actor, fecha, estado anterior, estado nuevo y observación.
@@ -152,7 +153,7 @@ Diseñar y poner en operación una aplicación web que centralice el inventario 
 | Encargado de laboratorio | Entregar y recibir equipos con certeza de quién los tiene, en qué estado salen y en qué estado vuelven. |
 | Administrador | Mantener actualizados el inventario y los usuarios, y responder con evidencia ante pérdidas, daños o conflictos. |
 
-> La delimitación detallada de permisos por actor y por módulo corresponde al Sprint 2 y no se desarrolla en este documento.
+> La delimitación detallada de permisos por actor y por módulo está en `docs/matriz_actores.md`.
 
 ---
 
@@ -179,7 +180,7 @@ Diseñar y poner en operación una aplicación web que centralice el inventario 
 
 | ID | Nombre | Descripción | Prioridad |
 |---|---|---|---|
-| RF-08 | Creación de solicitud | El alumno selecciona entre uno y tres equipos `DISPONIBLE`, indica el motivo y una fecha de devolución futura; el sistema rechaza equipos repetidos, equipos no disponibles y fechas inválidas (RN-01, RN-08, RN-09). | Alta |
+| RF-08 | Creación de solicitud | El alumno selecciona entre uno y tres equipos `DISPONIBLE`, indica el motivo y una fecha de devolución futura; el sistema rechaza equipos repetidos, equipos no disponibles, fechas inválidas y una tercera solicitud activa simultánea (RN-01, RN-08, RN-09, RN-17). | Alta |
 | RF-09 | Consulta de solicitudes propias | El alumno ve únicamente sus solicitudes, con estado, equipos, fechas e historial resumido (RN-02). | Media |
 | RF-10 | Cancelación de solicitud | El alumno cancela una solicitud propia solo mientras está `PENDIENTE`; la acción queda registrada en el historial (RN-02, RN-07). | Media |
 
@@ -203,8 +204,8 @@ Diseñar y poner en operación una aplicación web que centralice el inventario 
 
 | ID | Nombre | Descripción | Prioridad |
 |---|---|---|---|
-| RF-17 | Revisión de equipo dañado | Se registra el resultado de la revisión de un equipo dañado: vuelve a `DISPONIBLE` si es apto o pasa a `BAJA` si es irreparable (RN-12). El rol que ejecuta la revisión se define en el Sprint 2. | Alta |
-| RF-18 | Reporte de incidencia | Se registra una incidencia sobre un equipo con descripción y fecha, sin que esa sola acción cambie el estado del equipo; la incidencia queda asociada al equipo y al préstamo cuando exista. El rol habilitado se define en el Sprint 2. | Media |
+| RF-17 | Revisión de equipo dañado | Se registra el resultado de la revisión de un equipo dañado: vuelve a `DISPONIBLE` si es apto o pasa a `BAJA` si es irreparable (RN-12). La revisión la ejecutan el encargado o el administrador, con observación (G-07). | Alta |
+| RF-18 | Reporte de incidencia | Se registra una incidencia sobre un equipo con descripción y fecha, sin que esa sola acción cambie el estado del equipo; la incidencia queda asociada al equipo y al préstamo cuando exista. Cualquier usuario autenticado puede reportarla (RN-20); el encargado la valida y, si corresponde, registra el daño. | Media |
 
 ### Historial
 
@@ -217,6 +218,7 @@ Diseñar y poner en operación una aplicación web que centralice el inventario 
 | ID | Nombre | Descripción | Prioridad |
 |---|---|---|---|
 | RF-20 | Reporte básico consolidado | El encargado y el administrador obtienen listados filtrables por rango de fechas, estado, categoría y responsable, presentados en pantalla, sin gráficos ni exportaciones avanzadas. | Baja |
+| RF-21 | Anulación de solicitud autorizada | El docente asignado o el administrador anulan una solicitud `AUTORIZADA` antes de la entrega, con motivo obligatorio; pasa a `CANCELADA` y los equipos siguen `DISPONIBLE` (RN-21). | Media |
 
 > **Prioridad y recorte:** los RF de prioridad Baja son recortables si el calendario aprieta. Los de prioridad Alta cubren el flujo central y no se negocian; los de prioridad Media se degradan antes que el flujo.
 
@@ -247,20 +249,25 @@ Diseñar y poner en operación una aplicación web que centralice el inventario 
 |---|---|---|---|
 | RN-01 | Un equipo solo se presta si está `DISPONIBLE`. | Todo intento de entrega con un equipo en `PRESTADO`, `EN_REVISION` o `BAJA` se rechaza y no modifica el estado; existe una prueba por cada estado no disponible. | RF-06, RF-08, RF-14 |
 | RN-02 | El alumno solo ve y cancela sus solicitudes, y solo si están `PENDIENTE`. | Un alumno no puede ver ni cancelar la solicitud de otro (rechazo de acceso); tampoco puede cancelar una solicitud `AUTORIZADA`, `EN_PRESTAMO` o finalizada. | RF-09, RF-10 |
-| RN-03 | Solo el docente asignado (o admin con permiso) autoriza; nadie se autoriza a sí mismo. | Un docente no asignado recibe rechazo; una solicitud creada por el propio docente no puede ser autorizada por él; el docente asignado y el administrador con permiso completan la autorización. | RF-11, RF-12 |
+| RN-03 | Solo el docente asignado del grupo autoriza o rechaza; el administrador solo reasigna y no autoriza; nadie se autoriza a sí mismo. | Un docente no asignado recibe rechazo; una solicitud creada por el propio docente no puede ser autorizada por él; el docente asignado completa la autorización y el administrador recibe rechazo al intentar autorizar. | RF-11, RF-12 |
 | RN-04 | Solo el encargado registra entregas y devoluciones. | Alumno y docente reciben rechazo al intentar registrar una entrega o devolución; el encargado completa ambas operaciones. | RF-14, RF-15, RF-16 |
 | RN-05 | Una devolución dañada pasa el equipo a `EN_REVISION` y no se puede prestar. | Tras una devolución con daño, el equipo queda en `EN_REVISION` y un nuevo intento de entrega se rechaza por RN-01. | RF-16, RF-17 |
 | RN-06 | Un equipo con préstamo activo no se puede eliminar (baja lógica). | La baja de un equipo en `PRESTADO` se rechaza y el equipo conserva su historial; la baja solo procede cuando no tiene préstamo activo. | RF-07 |
 | RN-07 | Todo cambio de estado genera un registro en el historial (quién, cuándo, de qué estado a cuál, observación). | El 100% de las transiciones de la matriz de estados produce exactamente un movimiento con actor, fecha, estado anterior y estado nuevo; la observación es obligatoria en rechazo, cancelación, devolución con daño y baja. | RF-10, RF-12, RF-14, RF-15, RF-16, RF-17, RF-19 |
 | RN-08 | Máximo 3 equipos por solicitud (configurable) y fecha de devolución obligatoria y futura. | Una solicitud con 4 equipos, sin fecha o con fecha de hoy o anterior se rechaza; al cambiar el parámetro a 2, el sistema rechaza solicitudes de 3 sin modificar la lógica. | RF-08, RF-13 |
 | RN-09 | Una solicitud no puede tener equipos repetidos. | Una solicitud con el mismo equipo dos veces se rechaza y no se crea ningún registro parcial. | RF-08 |
-| RN-10 | Una solicitud `PENDIENTE` caduca a las 48 h hábiles sin respuesta (configurable). | Con un reloj de prueba, una solicitud que supera el plazo pasa a `VENCIDA`, deja de ser autorizable y el cambio queda en el historial; al configurar 24 horas, el plazo se aplica sin cambios de lógica. | RF-11, RF-13 |
+| RN-10 | Una solicitud `PENDIENTE` caduca a las 48 h hábiles (lunes a viernes, sin feriados en la v1; configurable) sin respuesta. | Con un reloj de prueba, una solicitud que supera el plazo pasa a `VENCIDA`, deja de ser autorizable y el cambio queda en el historial; al configurar 24 horas, el plazo se aplica sin cambios de lógica. | RF-11, RF-13 |
 | RN-11 | Un equipo dado de baja lógica (`BAJA`) no aparece en el catálogo de solicitud ni puede agregarse a una solicitud nueva; su historial se conserva. | Búsqueda de equipos solicitables: 0 equipos en `BAJA`; intento de agregar un equipo dado de baja a una solicitud: rechazado; historial del equipo consultable. | RF-06, RF-07 |
-| RN-12 | Un equipo `EN_REVISION` solo sale de ese estado por una revisión registrada por un rol autorizado: a `DISPONIBLE` si es apto o a `BAJA` si es irreparable; nunca pasa directamente a `PRESTADO`. El rol exacto se define en el Sprint 2. | Transiciones permitidas desde `EN_REVISION` verificadas; intento de entrega directa desde `EN_REVISION` rechazado; la revisión deja registro con observación. | RF-16, RF-17 |
+| RN-12 | Un equipo `EN_REVISION` solo sale de ese estado por una revisión registrada por el encargado o el administrador, con observación: a `DISPONIBLE` si es apto o a `BAJA` si es irreparable; nunca pasa directamente a `PRESTADO`. | Transiciones permitidas desde `EN_REVISION` verificadas; intento de entrega directa desde `EN_REVISION` rechazado; la revisión deja registro con observación. | RF-16, RF-17 |
 | RN-13 | Los parámetros del sistema (máximo de equipos por solicitud, horas de caducidad y calendario de días hábiles) solo los modifica el administrador y cada cambio queda en el historial. | Solo el administrador accede a la configuración; un cambio de parámetro genera un movimiento con valor anterior, valor nuevo, actor y fecha. | RF-02, RF-08, RF-13 |
 | RN-14 | Un usuario desactivado no puede iniciar sesión ni mantener una sesión activa; sus registros históricos se conservan y siguen siendo consultables por los roles autorizados. | Intento de inicio de sesión de un usuario desactivado: rechazado; sesión abierta antes de la desactivación: pierde acceso; historial del usuario: intacto. | RF-02, RF-19 |
 | RN-15 | El historial es inmutable desde la aplicación: no se edita ni se elimina; cualquier corrección se registra como un nuevo movimiento que referencia al anterior. | 0 acciones disponibles para editar o eliminar movimientos; intento directo de alteración rechazado; una corrección produce un movimiento nuevo y conserva el anterior. | RF-19 |
 | RN-16 | Un equipo no puede participar en dos préstamos activos al mismo tiempo y una solicitud solo puede tener un préstamo activo. | Dos intentos simultáneos de entrega del mismo equipo: solo uno se completa; el segundo se rechaza sin dejar el equipo en estado inconsistente. | RF-14 |
+| RN-17 | Un alumno puede tener como máximo 2 solicitudes activas (`PENDIENTE`, `AUTORIZADA` o `EN_PRESTAMO`), valor configurable. | Con 2 solicitudes activas, la tercera creación se rechaza sin registro parcial; al cerrar una se libera cupo. | RF-08 |
+| RN-18 | La devolución es total por solicitud: todos los equipos se devuelven en un solo acto, aunque cada uno se registre como conforme o dañado. La devolución parcial queda fuera de la v1. | No se puede cerrar la solicitud con equipos pendientes; el intento parcial se rechaza. | RF-15, RF-16 |
+| RN-19 | Un préstamo con fecha de devolución vencida se muestra como "atrasado" y se registra en el historial; no bloquea al alumno ni cambia el estado automáticamente. La devolución tardía exige observación del encargado. | El indicador de atraso aparece al pasar la fecha; la devolución tardía exige observación y queda registrada. | RF-15 |
+| RN-20 | Cualquier usuario autenticado puede reportar una incidencia sobre un equipo; la incidencia no cambia el estado del equipo ni de la solicitud. El encargado la valida y, si corresponde, registra el daño en la devolución. | Reportar una incidencia no requiere rol especial ni altera el estado; la validación y el daño los registra el encargado. | RF-16, RF-18 |
+| RN-21 | Una solicitud `AUTORIZADA` solo puede anularse por el docente asignado o el administrador, antes de la entrega y con motivo obligatorio; pasa a `CANCELADA` y los equipos siguen `DISPONIBLE`. | El alumno y el encargado reciben rechazo; después de `EN_PRESTAMO` la operación se rechaza como conflicto de estado. | RF-10, RF-21 |
 
 ---
 
@@ -268,15 +275,15 @@ Diseñar y poner en operación una aplicación web que centralice el inventario 
 
 ### 10.1 Descripción del flujo
 
-1. **Solicitud.** El alumno consulta el catálogo, donde solo se ofrecen equipos `DISPONIBLE` (RN-01), y crea una solicitud con uno a tres equipos, motivo y fecha de devolución futura (RN-08, RN-09). La solicitud nace en estado `PENDIENTE`.
-2. **Autorización.** El docente asignado revisa la solicitud en su bandeja y decide: `AUTORIZADA` si aprueba o `RECHAZADA` si no, dejando observación (RN-03). Nadie puede autorizar su propia solicitud. Si el docente no responde dentro del plazo configurado, la solicitud pasa a `VENCIDA` (RN-10). Mientras siga `PENDIENTE`, el alumno puede cancelarla y queda `CANCELADA` (RN-02).
+1. **Solicitud.** El alumno consulta el catálogo, donde solo se ofrecen equipos `DISPONIBLE` (RN-01), y crea una solicitud con uno a tres equipos, motivo y fecha de devolución futura (RN-08, RN-09), respetando el límite de dos solicitudes activas (RN-17). La solicitud nace en estado `PENDIENTE`.
+2. **Autorización.** El docente asignado revisa la solicitud en su bandeja y decide: `AUTORIZADA` si aprueba o `RECHAZADA` si no, dejando observación (RN-03). Nadie puede autorizar su propia solicitud. Si el docente no responde dentro del plazo configurado, la solicitud pasa a `VENCIDA` (RN-10). Mientras siga `PENDIENTE`, el alumno puede cancelarla y queda `CANCELADA` (RN-02). Si ya fue autorizada, solo el docente asignado o el administrador pueden anularla antes de la entrega y con motivo (RN-21).
 3. **Entrega.** El encargado toma una solicitud `AUTORIZADA`, revalida que cada equipo siga `DISPONIBLE` y registra la entrega (RN-01, RN-04). Los equipos pasan a `PRESTADO`, la solicitud pasa a `EN_PRESTAMO` y un equipo no puede quedar en dos préstamos activos (RN-16).
 4. **Devolución conforme.** El encargado recibe los equipos en buen estado, los devuelve a `DISPONIBLE` y la solicitud pasa a `DEVUELTA` (RN-04).
 5. **Devolución con daño.** Si al recibir un equipo se detecta un daño, el encargado lo registra con observación; el equipo pasa a `EN_REVISION` y la solicitud a `DEVUELTA_CON_DANO` (RN-05). El equipo no puede prestarse en ese estado.
-6. **Revisión del daño.** Un rol autorizado revisa el equipo: si es apto vuelve a `DISPONIBLE`; si es irreparable pasa a `BAJA` (RN-12). Nunca pasa directamente de `EN_REVISION` a `PRESTADO`. El rol exacto se cierra en el Sprint 2.
+6. **Revisión del daño.** El encargado o el administrador revisan el equipo: si es apto vuelve a `DISPONIBLE`; si es irreparable pasa a `BAJA` (RN-12, G-07). Nunca pasa directamente de `EN_REVISION` a `PRESTADO`.
 7. **Trazabilidad.** Cada transición de la solicitud y del equipo genera un movimiento en el historial con actor, fecha, estado anterior, estado nuevo y observación (RN-07). La baja de un equipo es lógica y conserva su historial (RN-06, RN-11).
 
-> El plan maestro contempla la anulación de una solicitud ya `AUTORIZADA`. Como las reglas acordadas no definen quién puede hacerlo ni en qué condiciones, esa transición no se dibuja en el diagrama y se mantiene como pregunta abierta Q-02.
+> La anulación de una solicitud ya `AUTORIZADA` quedó definida en el Sprint 2 (RN-21, G-02): la ejecuta el docente asignado o el administrador, antes de la entrega y con motivo. La transición se dibuja en el diagrama.
 
 ### 10.2 Estados de la solicitud
 
@@ -299,6 +306,7 @@ stateDiagram-v2
     PENDIENTE --> CANCELADA: alumno cancela su solicitud
     PENDIENTE --> VENCIDA: plazo de 48 h hábiles sin respuesta
     AUTORIZADA --> EN_PRESTAMO: encargado registra la entrega
+    AUTORIZADA --> CANCELADA: docente o administrador anula (RN-21)
     EN_PRESTAMO --> DEVUELTA: devolución conforme
     EN_PRESTAMO --> DEVUELTA_CON_DANO: devolución con daño
     RECHAZADA --> [*]
@@ -352,7 +360,7 @@ stateDiagram-v2
 ## 12. Criterios de éxito del proyecto
 
 - El flujo solicitud → autorización → entrega → devolución se demuestra de extremo a extremo con datos de prueba, sin pasos manuales fuera de la aplicación.
-- El 100% de las reglas RN-01 a RN-16 cuenta con al menos una prueba documentada y ejecutada; no quedan fallos críticos abiertos al cierre.
+- El 100% de las reglas RN-01 a RN-21 cuenta con al menos una prueba documentada y ejecutada; no quedan fallos críticos abiertos al cierre.
 - El 100% de los requerimientos de prioridad Alta y al menos el 90% de los de prioridad Media están implementados y verificados; los de prioridad Baja pueden pasar a "futuro" sin afectar el flujo central.
 - Las pruebas de permisos no registran accesos indebidos: 0 casos en que un actor vea o modifique datos que no le corresponden.
 - Al menos 4 de 5 usuarios de prueba localizan "quién tiene qué equipo y hasta cuándo" en dos minutos o menos usando solo la aplicación.
@@ -375,6 +383,8 @@ stateDiagram-v2
 | Q-07 | ¿Cómo se calculan las 48 horas hábiles de RN-10: calendario institucional con feriados, solo lunes a viernes o un calendario configurable por el administrador? | RF-13, RN-10, RN-13 |
 | Q-08 | ¿Un alumno puede tener varias solicitudes activas al mismo tiempo? ¿Existe un límite de equipos simultáneos por alumno? | RF-08, RN-08 |
 
+> **Estado:** todas las preguntas Q-01 a Q-08 quedaron cerradas en el Sprint 2. El detalle de cada decisión está en `docs/DECISIONES.md` (G-01…G-11, D-09) y su efecto en permisos en `docs/matriz_actores.md` §4.
+
 ---
 
 ## 14. Registro de revisión del equipo
@@ -390,5 +400,5 @@ estructura y el contenido, con los siguientes ajustes:
 | 4 | RF-20 (reportes) y RF-03 (cambio de contraseña) son prescindibles para el flujo central. | Se marcan como recortables por prioridad Baja; no se eliminan. |
 | 5 | Las preguntas Q-01 a Q-08 son válidas, pero Q-06 y Q-07 deben cerrarse antes de la arquitectura. | Se trasladan al Sprint 2 y se registran en `DECISIONES.md` (G-01…G-07, D-09). |
 
-**Conclusión:** el análisis se acepta como base para el Sprint 2. La aprobación definitiva
-corresponde al equipo y al profesor.
+**Conclusión:** el análisis se acepta como base para los sprints siguientes. La aprobación
+definitiva corresponde al equipo y al profesor.

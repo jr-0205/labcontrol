@@ -109,19 +109,47 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 | Consecuencias | Si se exige considerar feriados, se agrega una tabla de días no laborables sin tocar la lógica |
 | Evidencia | `docs/ANALISIS_PROBLEMA.md` Q-07 |
 
+### D-10 · Roles excluyentes
+
+| Campo | Contenido |
+|---|---|
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Una persona podría necesitar dos roles (por ejemplo, un docente que solicita equipos) |
+| Opciones | (a) un rol por usuario, con cuentas separadas · (b) multirrol · (c) roles combinados |
+| Decisión | (a) un rol por usuario en la v1 |
+| Justificación | Evita la autoautorización, simplifica el middleware de permisos y hace verificables las pruebas |
+| Consecuencias | Si alguien necesita dos roles, la institución le crea dos cuentas; el historial distingue cada identidad |
+| Evidencia | `docs/matriz_actores.md` §8, conflicto 1 |
+
+### D-11 · Política de respuestas de autorización
+
+| Campo | Contenido |
+|---|---|
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Definir qué código devuelve el sistema ante accesos indebidos, para que las pruebas sean inequívocas |
+| Opciones | (a) 404 para todo recurso ajeno · (b) 403 para recurso ajeno existente y 404 solo para inexistente |
+| Decisión | (b), junto con 401 sin sesión, 409 para conflicto de estado o límite y 400/422 para datos inválidos |
+| Justificación | Distingue autenticación de autorización y permite probar RNF-01 sin ambigüedad |
+| Consecuencias | Un usuario autenticado puede inferir que un registro existe si no tiene permiso; se acepta por ser un sistema interno |
+| Evidencia | `docs/matriz_actores.md` §5 y §7.3 |
+
 ---
 
 ## 2. Decisiones de gobernanza (Sprint 2)
 
-| ID | Pregunta | Decisión propuesta | Estado |
+| ID | Pregunta | Decisión | Estado |
 |---|---|---|---|
-| G-01 | ¿Docente autoriza solicitudes de otros grupos? | Solo de sus grupos asignados; el admin puede delegar | Propuesta |
-| G-02 | ¿Alumno cancela una solicitud autorizada? | No; solo docente/encargado puede anular | Propuesta |
-| G-03 | ¿Quién da de baja un equipo? | Administrador, baja lógica | Propuesta |
-| G-04 | ¿Quién marca un equipo como dañado? | Encargado al recibir; docente solo reporta incidencia | Propuesta |
-| G-05 | ¿Qué pasa si el docente no responde? | Caduca a las 48 h hábiles (configurable) | Propuesta |
-| G-06 | ¿Se necesita actor auditor/coordinador? | No en v1; el admin cumple esa función | Propuesta |
-| G-07 | ¿Quién libera un equipo `EN_REVISION`? | El encargado registra la revisión; el admin también puede hacerlo | Propuesta |
+| G-01 | ¿Docente autoriza solicitudes de otros grupos? | Solo alumnos de sus grupos; el administrador reasigna, pero no autoriza | Aceptada (2026-12-09) |
+| G-02 | ¿Alumno cancela una solicitud autorizada? | No; solo el docente asignado o el administrador, antes de la entrega y con motivo | Aceptada (2026-12-09) |
+| G-03 | ¿Quién da de baja un equipo? | El administrador para la baja administrativa; el encargado o el administrador pueden dar de baja vía revisión de un equipo `EN_REVISION` | Aceptada (2026-12-09) |
+| G-04 | ¿Quién marca un equipo como dañado? | El encargado al recibir; alumno y docente solo reportan una incidencia que no cambia el estado | Aceptada (2026-12-09) |
+| G-05 | ¿Qué pasa si el docente no responde? | La solicitud pasa a `VENCIDA` a las 48 h hábiles (configurable) | Aceptada (2026-12-09) |
+| G-06 | ¿Se necesita actor auditor/coordinador? | No en la v1; el administrador cumple la función de auditoría | Aceptada (2026-12-09) |
+| G-07 | ¿Quién libera un equipo `EN_REVISION`? | El encargado o el administrador, con observación; pasa a `DISPONIBLE` o a `BAJA` | Aceptada (2026-12-09) |
+| G-08 | ¿La devolución es total o parcial? (Q-03) | Total por solicitud en la v1; cada equipo se marca conforme o dañado; la parcial queda como futuro | Aceptada (2026-12-09) |
+| G-09 | ¿Qué pasa si la devolución se atrasa? (Q-04) | Se marca "atrasado" y se registra; no bloquea ni cambia el estado; la devolución tardía exige observación | Aceptada (2026-12-09) |
+| G-10 | ¿Quién reporta incidencias? (Q-05) | Cualquier usuario autenticado; la incidencia no cambia el estado; el encargado la valida y registra el daño | Aceptada (2026-12-09) |
+| G-11 | ¿Límite de solicitudes activas? (Q-08) | Máximo 2 activas por alumno, configurable (RN-17) | Aceptada (2026-12-09) |
 
 ---
 
