@@ -45,6 +45,59 @@ Toda la planeación y la evidencia del proceso vive en `docs/`.
 | [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
 | [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |
 
+## Cómo ejecutar (estado actual: Sprint 6 · T-02)
+
+> Por ahora solo existen backend y base de datos. Todavía no hay login ni interfaz: llegan en `T-03` y `T-11`.
+
+**Requisitos:** Node.js 24, npm 11 y PostgreSQL 16 en `localhost:5432` con los roles `labcontrol_migrator` / `labcontrol_app` y las bases `labcontrol_dev` / `labcontrol_test` (ver `scripts/postgres/setup-native.sql`).
+
+**Instalación y base de datos**
+
+```powershell
+npm install                                             # raíz del repo
+Copy-Item .env.example .env                             # solo si no existe; completar claves reales
+npm run db:generate   --workspace=@labcontrol/backend
+npm run db:migrate    --workspace=@labcontrol/backend
+npm run db:migrate:test --workspace=@labcontrol/backend
+npm run db:seed:demo  --workspace=@labcontrol/backend
+```
+
+`npm run db:reset:test --workspace=@labcontrol/backend` recrea la base de pruebas desde cero.
+
+**Arrancar y probar**
+
+```powershell
+npm run dev:backend
+# En otra terminal:
+Invoke-RestMethod http://localhost:3000/api/health
+```
+
+**Pruebas y verificación**
+
+```powershell
+npm test
+npm run typecheck
+npm run build
+```
+
+**Datos de ejemplo (`db:seed:demo`)**
+
+| Rol | Email |
+|---|---|
+| Administrador | `admin@labcontrol.edu` |
+| Docente | `docente@labcontrol.edu` |
+| Encargado | `encargado@labcontrol.edu` |
+| Alumno | `alumno@labcontrol.edu` |
+| Alumna | `alumna@labcontrol.edu` |
+
+> Las contraseñas son marcadores hasta `T-03`; todavía no se puede iniciar sesión.
+
+**Endpoints disponibles hoy**
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/health` | Estado del proceso y de PostgreSQL (`200` / `503`) |
+
 ## Estructura prevista
 
 ```text

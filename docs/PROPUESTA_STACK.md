@@ -18,7 +18,7 @@
 
 ## 2. Resumen ejecutivo
 
-La propuesta recomienda un stack deliberadamente conservador: **Node.js 24 + Express + TypeScript** en el backend, **PostgreSQL** como base relacional, **Prisma** como ORM y gestor de migraciones, **React + Vite + TypeScript** en el frontend, **Zod** para validación, **sesiones con cookie HttpOnly** y una política única de autorización por rol y alcance, **argon2id** para contraseñas, **Vitest + Supertest + Playwright** para pruebas y ejecución **local con PostgreSQL nativo**, con Docker Compose opcional solo para la base. No se proponen Kubernetes ni microservicios. La combinación mantiene un solo despliegue y una sola base, que es exactamente lo que la arquitectura necesita para las transacciones de entrega y devolución y para escribir el historial en la misma transacción. Se confirman Express y Prisma por tiempo de entrega y encaje con el equipo; se confirma PostgreSQL por transacciones y restricciones; y se **refuta la decisión preliminar de JWT**: en una aplicación web de un solo origen, una sesión con cookie HttpOnly revoca de inmediato, valida al usuario activo en cada operación y evita almacenar tokens en el navegador. El costo principal es la disciplina manual de módulos en Express y la curva inicial de TypeScript; ambos se mitigan con una estructura por dominio, reglas de importación, revisión y pruebas. Las matrices ponderadas dan 4,00 a Express, 4,55 a PostgreSQL, 4,25 a Prisma, 4,10 a React y 4,55 a sesiones; la cercanía entre algunas opciones se explica en cada sección.
+La propuesta recomienda un stack deliberadamente conservador: **Node.js 24 + Express + TypeScript** en el backend, **PostgreSQL** como base relacional, **Prisma** como ORM y gestor de migraciones, **React + Vite + TypeScript** en el frontend, **Zod** para validación, **JWT** con una política única de autorización por rol y alcance, **argon2id** para contraseñas, **Vitest + Supertest + Playwright** para pruebas y ejecución **local con PostgreSQL nativo**, con Docker Compose opcional solo para la base. No se proponen Kubernetes ni microservicios. La combinación mantiene un solo despliegue y una sola base, que es exactamente lo que la arquitectura necesita para las transacciones de entrega y devolución y para escribir el historial en la misma transacción. Se confirman Express y Prisma por tiempo de entrega y encaje con el equipo; se confirma PostgreSQL por transacciones y restricciones; y se **confirma la decisión D-06 de JWT**: el token se firma con una versión por usuario, se valida contra el usuario activo y su última actividad, y se guarda en `sessionStorage`; así se cumplen RNF-03 y RN-14 sin una tabla de sesiones. El costo principal es la disciplina manual de módulos en Express y la curva inicial de TypeScript; ambos se mitigan con una estructura por dominio, reglas de importación, revisión y pruebas. Las matrices ponderadas dan 4,00 a Express, 4,55 a PostgreSQL, 4,25 a Prisma, 4,10 a React y 4,55 a las sesiones en la comparación técnica; el equipo elige JWT por el requisito académico y por D-06 (§8.3); la cercanía entre algunas opciones se explica en cada sección.
 
 ---
 
@@ -52,7 +52,7 @@ La simplicidad, el tiempo y el encaje con la arquitectura pesan juntos un **60 %
 
 **Ventajas.**
 - Curva de aprendizaje baja para quien ya conoce JavaScript: rutas, middleware y controladores son conceptos directos.
-- Ecosistema enorme y maduro para sesiones, validación, pruebas, logs y seguridad.
+- Ecosistema enorme y maduro para autenticación con JWT, validación, pruebas, logs y seguridad.
 - Mismo lenguaje que el frontend, lo que reduce el cambio de contexto y permite compartir esquemas y tipos.
 - Arranque rápido: el flujo central se puede empezar sin aprender un framework completo.
 - Fácil de probar por API con Supertest y de depurar con herramientas conocidas.
@@ -121,7 +121,7 @@ Se recomienda **Node.js + Express con TypeScript** para el backend. La decisión
 
 1. **Tiempo.** El código empieza en el Sprint 6 y el flujo central es la prioridad. Express permite tener autenticación, inventario y solicitudes funcionando antes, sin dedicar la primera semana a aprender inyección de dependencias, decoradores y módulos de un framework.
 2. **Unidad de lenguaje y contrato.** Backend y frontend comparten TypeScript, Zod y tipos de transporte. Eso reduce la duplicación de contratos y los errores de integración, que son un riesgo real en un equipo pequeño.
-3. **Ecosistema y operación.** Sesiones, validación, pruebas, logs y seguridad tienen bibliotecas maduras y ejemplos abundantes. El despliegue sigue siendo un proceso Node y una base de datos.
+3. **Ecosistema y operación.** JWT, validación, pruebas, logs y seguridad tienen bibliotecas maduras y ejemplos abundantes. El despliegue sigue siendo un proceso Node y una base de datos.
 
 **Desventaja real que se acepta.** Express **no impone** la separación por dominio ni las capas internas. La arquitectura aprobada exige que el dominio no conozca HTTP ni Prisma, que los módulos no lean tablas de otros y que la autorización se aplique en un único punto. Nada de eso ocurre por usar Express; ocurre por estructura, revisión y pruebas. Si el equipo no sostiene esa disciplina, el resultado será un monolito por capas con reglas dispersas, que es exactamente lo que la arquitectura rechazó. La mitigación se detalla en §4.4 a §4.6 y en §15.
 
@@ -255,7 +255,7 @@ Al **2026-12-09 no hay evidencia de PostgreSQL ni MySQL instalados**. La instala
 1. Instalar PostgreSQL con el instalador oficial y dejar el servicio iniciado.
 2. Crear una base para desarrollo, una para pruebas y, si se publica, una para demostración. No usar la misma base para pruebas y demo.
 3. Crear un usuario de aplicación con permisos de lectura y escritura sobre las tablas, pero sin permisos de administración; las migraciones se ejecutan con un usuario con permisos de esquema.
-4. Configurar la cadena de conexión y el secreto de sesión en las variables de entorno; nunca en el repositorio.
+4. Configurar la cadena de conexión y el secreto JWT en las variables de entorno; nunca en el repositorio.
 5. Aplicar las migraciones y cargar los datos de demostración.
 6. Verificar el health check de la aplicación y la conexión desde pgAdmin o `psql`.
 7. Documentar el procedimiento en el README y medir que otra persona puede repetirlo en 30 minutos o menos (RNF-09).
@@ -358,7 +358,7 @@ Se recomienda **Prisma** como ORM y gestor de migraciones. Razones:
 
 - **Repositorios como puertos.** El dominio define interfaces de repositorio; la infraestructura las implementa con Prisma. El dominio no importa Prisma ni sabe que existe.
 - **Contexto transaccional.** El caso de uso abre una transacción interactiva y pasa el cliente transaccional a los repositorios y al historial. Si una escritura falla, se revierte todo.
-- **Concurrencia.** Para RN-16, la actualización del equipo se condiciona al estado `DISPONIBLE`. Si otra sesión ganó la carrera, no se actualiza ninguna fila y se responde 409. Si se necesita bloqueo pesimista, se usa una consulta nativa parametrizada dentro de la transacción, aislada en infraestructura.
+- **Concurrencia.** Para RN-16, la actualización del equipo se condiciona al estado `DISPONIBLE`. Si otra petición ganó la carrera, no se actualiza ninguna fila y se responde 409. Si se necesita bloqueo pesimista, se usa una consulta nativa parametrizada dentro de la transacción, aislada en infraestructura.
 - **Historial.** El puerto de historial recibe el contexto transaccional y inserta el movimiento en la misma transacción. No hay un “luego registro el historial”.
 - **Pruebas.** El dominio se prueba sin Prisma. Los repositorios y las transacciones se prueban contra PostgreSQL real en la suite de integración. No se recomienda una base en memoria que no reproduzca restricciones ni bloqueos.
 - **Migraciones.** Una migración por cambio lógico, revisada y comprometida. No se edita una migración ya aplicada; se crea otra. En producción o en el entorno de demostración se aplican las migraciones pendientes antes de arrancar. Antes de una migración destructiva, se respalda la base.
@@ -377,7 +377,7 @@ El riesgo principal es tratar a Prisma como una caja negra: no entender qué SQL
 |---|---|---|
 | Ruteo con guardas por rol | Rutas públicas y privadas, redirección al login, restricción por rol y manejo de 403/404. | La interfaz debe mostrar solo lo permitido, aunque la seguridad real esté en el servidor. |
 | Formularios | Validación, mensajes de error, confirmación de acciones destructivas y accesibilidad básica. | RNF-05 y RNF-06 exigen mensajes comprensibles y confirmación de acciones destructivas. |
-| Consumo de API | Cliente HTTP, cookies, manejo de errores 401/403/404/409/422 y estados de carga. | El flujo depende de que la interfaz interprete correctamente los errores del servidor. |
+| Consumo de API | Cliente HTTP con token Bearer, manejo de errores 401/403/404/409/422 y estados de carga. | El flujo depende de que la interfaz interprete correctamente los errores del servidor. |
 | Estructura por módulos | Separación por funcionalidad, componentes compartidos y bajo acoplamiento. | Seis pantallas mínimas y varios roles; sin estructura, el frontend se vuelve un archivo gigante. |
 | Tiempo de aprendizaje | Conceptos nuevos, herramientas, ejemplos y ayuda disponible. | El equipo tiene 7 semanas de código y debe entregar el flujo central. |
 | Ecosistema y mantenibilidad | Router, formularios, pruebas, componentes y documentación. | Un equipo pequeño necesita piezas conocidas y estables, no una combinación exótica. |
@@ -453,7 +453,7 @@ Se recomienda **React con Vite y TypeScript** para el frontend. Razones:
 - **Ecosistema y ayuda.** Es la opción con más ejemplos, componentes y respuestas para un equipo pequeño; eso reduce el tiempo de búsqueda cuando algo no funciona.
 - **Ruteo con guardas.** React Router permite organizar rutas públicas y privadas, rutas anidadas por rol y una pantalla de “sin permiso” sin construir un router propio.
 - **Formularios y validación.** React Hook Form con Zod cubre los formularios del flujo —solicitud, autorización, entrega, devolución, revisión— con mensajes de error claros y poca reescritura.
-- **Integración con la API.** Un cliente HTTP propio con cookies y manejo central de errores es suficiente; no hace falta Redux ni un framework de servidor.
+- **Integración con la API.** Un cliente HTTP propio con token Bearer y manejo central de errores es suficiente; no hace falta Redux ni un framework de servidor.
 - **Alineación con el plan.** El plan ya menciona Vite, router, layout, login y guardas por rol en el Sprint 7; React encaja sin cambiar la ruta prevista.
 
 **Desventaja real que se acepta.** React exige entender hooks, estado y efectos; un equipo sin experiencia puede producir dependencias de efectos difíciles de depurar. El ecosistema también invita a agregar dependencias innecesarias. La mitigación es deliberada: mantener el estado global al mínimo (solo autenticación), usar estado local para pantallas, no introducir Redux, no usar renderizado en servidor y podar dependencias. La interfaz puede ocultar botones, pero **nunca** decide permisos; el servidor revalida.
@@ -463,7 +463,7 @@ Se recomienda **React con Vite y TypeScript** para el frontend. Razones:
 ### 7.5 Estructura, rutas y consumo de API
 
 **Rutas mínimas y guardas.**
-- `/login`: pública. Si ya hay sesión, redirige al inicio del rol.
+- `/login`: pública. Si ya hay un token válido, redirige al inicio del rol.
 - `/catalogo`: autenticado; todos los roles pueden consultar.
 - `/solicitudes`: alumno; lista y detalle de sus solicitudes.
 - `/solicitudes/nueva`: alumno; formulario de creación.
@@ -473,11 +473,11 @@ Se recomienda **React con Vite y TypeScript** para el frontend. Razones:
 - `/historial`: alumno, docente, encargado o administrador según alcance; vista de movimientos.
 - `/sin-permiso` y `/no-encontrado`: páginas de 403 y 404.
 
-La guarda de ruta comprueba si hay sesión y si el rol está permitido. Si no hay sesión, redirige al login; si el rol no está permitido, muestra “sin permiso”. El servidor vuelve a comprobar todo; la guarda es solo para no mostrar pantallas inútiles.
+La guarda de ruta comprueba si hay un token válido y si el rol está permitido. Si no hay sesión, redirige al login; si el rol no está permitido, muestra “sin permiso”. El servidor vuelve a comprobar todo; la guarda es solo para no mostrar pantallas inútiles.
 
 **Formularios.** React Hook Form con un esquema Zod compartido o, si no se comparte, un esquema equivalente. Los errores de campo que devuelve la API (422) se muestran junto al campo; los errores de conflicto (409) se muestran como mensaje general con la acción sugerida; los errores de permisos (403) y sesión (401) se manejan de forma central. Las acciones destructivas —cancelar, anular, dar de baja, confirmar devolución con daño— piden confirmación explícita.
 
-**Consumo de API.** Un cliente HTTP pequeño y tipado, con envío de cookies, identificador de petición y traducción de errores. No se dispersan llamadas `fetch` por todos los componentes: cada feature tiene su módulo de API. Los estados de carga, vacío y error son parte de la pantalla, no un detalle opcional.
+**Consumo de API.** Un cliente HTTP pequeño y tipado, con envío del token Bearer, identificador de petición y traducción de errores. No se dispersan llamadas `fetch` por todos los componentes: cada feature tiene su módulo de API. Los estados de carga, vacío y error son parte de la pantalla, no un detalle opcional.
 
 **Estado.** Un contexto de autenticación con el usuario, su rol y su alcance; el resto es estado local de cada pantalla. Si las listas necesitan caché o revalidación, se puede añadir una biblioteca de consultas, pero no es obligatoria para la v1. No se usa Redux ni un framework de renderizado en servidor.
 
@@ -493,22 +493,24 @@ El riesgo es subestimar el tiempo de interfaz: seis pantallas con roles, formula
 
 ### 8.1 JWT frente a sesiones con cookies
 
-La decisión preliminar de D-06 apunta a JWT. Antes de confirmarla, conviene separar dos cosas que el borrador mezcla: el **mecanismo de autenticación** (cómo se identifica una petición) y el **modelo de autorización** (rol y alcance). La autorización en dos niveles es obligatoria y no depende de JWT; se puede implementar igual con sesiones. La pregunta real es qué mecanismo conviene para una aplicación web de un solo origen, un solo despliegue y un navegador.
+D-06 ya fue aceptada con JWT y el enunciado del Sprint 4 pide evaluar JWT y control de roles. Aun así, conviene comparar los dos mecanismos antes de implementar, porque el proyecto exige revocación (RN-14), expiración absoluta y por inactividad (RNF-03) y validación del usuario activo en cada operación. La autorización en dos niveles es obligatoria y no depende del mecanismo: se implementa igual con JWT o con sesiones.
 
 | Aspecto | JWT | Sesión con cookie |
 |---|---|---|
-| Dónde vive la credencial | Token en memoria, `localStorage` o cookie. Si está en `localStorage`, JavaScript puede leerlo. | Identificador de sesión en cookie `HttpOnly`; JavaScript no lo lee. |
+| Dónde vive la credencial | Token en memoria, `sessionStorage` o `localStorage`. En `localStorage`, JavaScript puede leerlo. | Identificador de sesión en cookie `HttpOnly`; JavaScript no lo lee. |
 | Revocación | Un token sigue siendo válido hasta expirar salvo que se mantenga una lista de revocación o una versión por usuario. | Se elimina la sesión en el servidor y el acceso termina de inmediato. |
 | Expiración absoluta e inactividad | Requiere token de acceso corto y token de refresco, o una comprobación de última actividad en el servidor. | La sesión guarda creación y última actividad; se aplican 8 horas absolutas y 30 minutos de inactividad sin piezas adicionales. |
 | Usuario desactivado | Hay que consultar el estado del usuario o mantener una lista de revocación; la statelessness se pierde. | Se consulta el usuario en cada petición y se destruye la sesión si está inactivo. |
-| Cierre de sesión | El cliente descarta el token; para invalidarlo de inmediato hace falta una lista de revocación. | Se destruye la sesión en el servidor. |
+| Cierre de sesión | El cliente descarta el token; para invalidarlo de inmediato hace falta una lista de revocación o una versión por usuario. | Se destruye la sesión en el servidor. |
 | CSRF | Si el token va en cabecera `Authorization`, no hay CSRF; si va en cookie, sí. | Requiere protección CSRF, mitigable con `SameSite` y un token CSRF. |
-| XSS | Un token en `localStorage` es robable si hay XSS; en cookie `HttpOnly` no se lee, pero sigue expuesto a acciones en nombre del usuario. | La cookie `HttpOnly` no se lee; el riesgo se reduce con CSP y escape de salida. |
+| XSS | Un token en `localStorage` es robable si hay XSS; en `sessionStorage` el riesgo persiste mientras dure la pestaña. | La cookie `HttpOnly` no se lee; el riesgo se reduce con CSP y escape de salida. |
 | Escalabilidad | Stateless: varias instancias no comparten sesión. | Requiere almacén compartido si hay varias instancias; con una sola instancia o una tabla en base es suficiente. |
 | Complejidad | Alta: access token, refresh token, rotación, revocación, reloj, almacenamiento. | Baja: cookie, almacén de sesión, middleware y protección CSRF. |
 | Pruebas | Hay que firmar tokens y simular expiración/revocación. | Un agente de pruebas conserva cookies; la expiración se prueba manipulando la sesión. |
 | Clientes móviles o API de terceros | Es la opción natural. | Menos natural; requeriría otro mecanismo. |
-| Encaje con LabControl | Bajo: no hay clientes externos ni necesidad de statelessness; sí hay requisitos de revocación y usuario activo. | Alto: navegador, mismo origen, revocación inmediata y sesión ligada al usuario. |
+| Encaje con LabControl | Medio: no hay clientes externos, pero sí requisitos de revocación y usuario activo que obligan a consultar estado. | Alto: navegador, mismo origen, revocación inmediata y sesión ligada al usuario. |
+
+**Lectura de la tabla.** Para una aplicación web de un solo origen, las sesiones son más simples y revocan sin estado adicional. JWT gana cuando hay clientes externos o varios servicios, y aquí no los hay. Esa es la razón por la que la comparación técnica de §8.2 favorece a las sesiones. La decisión del equipo, sin embargo, mantiene JWT por el requisito académico y por D-06, y mitiga sus desventajas con estado mínimo (§8.3 y §8.4).
 
 ### 8.2 Comparación ponderada
 
@@ -523,44 +525,45 @@ La decisión preliminar de D-06 apunta a JWT. Antes de confirmarla, conviene sep
 | Mantenibilidad y testeabilidad | 10 % | 5 | 3 | 0,50 | 0,30 |
 | **Total (sobre 5)** | **100 %** | **4,55** | **3,40** | **4,55** | **3,40** |
 
-**Lectura.** Las sesiones ganan por **1,15**. JWT solo gana en costo operativo porque no requiere almacén de sesión; en este proyecto esa ventaja no compensa la complejidad de revocación, expiración por inactividad y validación del usuario activo. La comparación no dice que JWT sea inseguro en general: dice que su ventaja principal —no guardar estado— no resuelve ningún problema de LabControl y que su costo sí aparece.
+**Lectura.** Las sesiones ganan por **1,15** en la comparación técnica. JWT solo gana en costo operativo porque no requiere almacén de sesión; en este proyecto esa ventaja no compensa la complejidad de revocación, expiración por inactividad y validación del usuario activo. La comparación no dice que JWT sea inseguro en general: dice que su ventaja principal —no guardar estado— no resuelve ningún problema de LabControl y que su costo sí aparece. El equipo no oculta esa diferencia; la asume como una desventaja conocida al mantener JWT (§8.3).
 
-### 8.3 Recomendación: sesiones con cookie HttpOnly
+### 8.3 Decisión del equipo: JWT con estado mínimo
 
-Se recomienda **sesiones del lado del servidor con cookie HttpOnly** y se **refuta la decisión preliminar de JWT**. Argumentos:
+El equipo mantiene **JWT firmado** como mecanismo de autenticación, en línea con la decisión D-06 ya aceptada y con el enunciado del Sprint 4, que pide evaluar JWT y control de roles. La comparación de §8.2 favorece técnicamente a las sesiones en simplicidad y revocación; el equipo no la niega. Elige JWT por cuatro razones explícitas:
 
-1. **Los requisitos piden revocación y usuario activo.** RNF-03 exige expiración absoluta de 8 horas e inactividad de 30 minutos; RN-14 exige que un usuario desactivado pierda acceso en su siguiente operación. Con JWT, ambas cosas obligan a consultar el servidor o a mantener una lista de revocación, con lo que la statelessness desaparece. Con sesión, se consulta la sesión y el usuario, y se destruye cuando corresponde.
-2. **No hay clientes externos.** La v1 es una aplicación web para navegador, en un solo origen. JWT brilla cuando hay móviles, API de terceros o varios servicios; nada de eso está en el alcance.
-3. **Menos piezas, menos errores.** No hay token de acceso, token de refresco, rotación, reloj, almacenamiento en JavaScript ni cabecera `Authorization`. Hay una cookie, un almacén de sesión y un middleware. Para 1 o 2 estudiantes, esa diferencia se traduce en tiempo y en menos formas de equivocarse.
-4. **La seguridad no se debilita.** Una cookie `HttpOnly`, `Secure` en producción y `SameSite=Lax`, acompañada de un token CSRF y una CSP, es un mecanismo sólido y bien entendido. La autorización en dos niveles se aplica igual: rol en la ruta y alcance en el caso de uso.
+1. **Requisito del curso.** El profesor pidió evaluar e implementar JWT; sustituirlo por sesiones obligaría a justificar una desviación del enunciado sin un beneficio claro para la entrega.
+2. **Decisión ya cerrada.** D-06 fue aceptada con JWT y autorización en dos niveles; cambiarla ahora obligaría a reescribir arquitectura, plan y pruebas sin una ganancia funcional.
+3. **Las desventajas se mitigan con estado mínimo.** La revocación se resuelve con `token_version` por usuario; la expiración por inactividad, con `ultima_actividad`; el usuario desactivado se detecta consultando `activo` en cada petición. Con una sola instancia y 10 usuarios concurrentes, esa consulta es barata.
+4. **Pruebas verificables.** Un encabezado `Authorization: Bearer` hace que 401/403/404/409 sean fáciles de reproducir con Supertest y con cualquier cliente HTTP, sin depender de cookies ni de CSRF.
 
-**Desventaja real que se acepta.** Una sesión con almacén en PostgreSQL agrega una consulta por petición autenticada y una tabla que hay que limpiar; además obliga a proteger CSRF y a configurar bien la cookie. Nada de eso existe con un JWT puro, pero un JWT puro no cumple RN-14 ni RNF-03 sin volver a consultar el servidor o mantener una lista de revocación, con lo que pierde su ventaja.
+**Desventaja real que se acepta.** JWT no es stateless en este proyecto: para cumplir RN-14 y RNF-03 hay que consultar al usuario y su actividad en cada petición. Se acepta porque la escala es pequeña y porque la alternativa habría sido contradecir una decisión y un requisito del curso. El token se guarda en `sessionStorage`, nunca en `localStorage`, y la aplicación se protege con CSP y escape de salida; el riesgo de XSS se documenta y se prueba.
 
-**Ventaja real de JWT que se reconoce.** Si en el futuro se agrega una aplicación móvil, una API pública o varios servicios, JWT o un token opaco con un servidor de autorización serán más naturales. No es el caso de la v1. Si el profesor exige JWT por requisito académico, se puede implementar el modo de respaldo de §8.8, pero debe quedar claro que agrega complejidad y que no mejora la seguridad de este escenario.
+**Ventaja real de las sesiones que se reconoce.** Si el proyecto se reutilizara como producto real con navegador y sin requisito de JWT, una cookie `HttpOnly` con almacén en PostgreSQL sería más simple y más segura. Queda como alternativa futura y como modo de respaldo en §8.8, no como decisión de la v1.
 
-### 8.4 Diseño de la sesión
+### 8.4 Diseño del token
 
 | Aspecto | Decisión propuesta |
 |---|---|
-| Almacenamiento | Sesión en el servidor, persistida en una tabla de PostgreSQL. La cookie solo lleva el identificador de sesión. |
-| Cookie | `HttpOnly`, `Secure` en producción, `SameSite=Lax`, `Path=/`, expiración máxima de 8 horas. En desarrollo local sin HTTPS, `Secure` se desactiva solo en ese entorno. |
-| Expiración absoluta | 8 horas desde el inicio de sesión; después se exige autenticarse de nuevo. |
-| Inactividad | 30 minutos sin peticiones autenticadas; se actualiza la última actividad y, si se supera el umbral, se destruye la sesión y se responde 401. |
-| Renovación | No hay token de refresco. La sesión se desliza por actividad hasta el límite absoluto; después se vuelve a iniciar sesión. Es una ausencia justificada: el refresh token no aporta nada en una aplicación de una sola sesión y agrega una pieza que puede fallar. |
-| Inicio de sesión | Se verifica la contraseña con argon2id, se comprueba que el usuario esté activo y se regenera el identificador de sesión para evitar fijación. |
-| Cierre de sesión | Se destruye la sesión en el servidor y se borra la cookie. |
-| Usuario desactivado | En cada petición autenticada se carga el usuario; si está inactivo, se destruye la sesión y se responde 401. |
-| Cambio de rol | Se recarga el rol desde la base o se invalida la sesión al cambiarlo. Dado que los roles son excluyentes y cambian poco, recargar el usuario en cada petición es simple y suficiente para 10 usuarios concurrentes. |
-| Limpieza | Una tarea periódica elimina sesiones expiradas; la tabla tiene índice por fecha de expiración. |
-| CSRF | Token CSRF asociado a la sesión, exigido en las operaciones que cambian estado. `SameSite=Lax` es una defensa adicional, no la única. |
-| Fijación de sesión | Se regenera el identificador al iniciar sesión y se invalida el anterior. |
-| Datos en la sesión | Solo identificador de usuario, fechas y, si acaso, el token CSRF. No se guardan contraseñas, roles obsoletos ni datos sensibles innecesarios. |
+| Formato | JWT firmado con HS256 y secreto largo en variable de entorno; el algoritmo se fija al verificar y se rechaza `none`. |
+| Contenido | `sub` (id de usuario), `rol`, `version` (token_version), `iat` y `exp`. Sin datos personales ni permisos detallados: el rol y el alcance se resuelven con la matriz. |
+| Expiración absoluta | 8 horas desde el inicio de sesión (`exp`); después se exige iniciar sesión de nuevo. |
+| Inactividad | 30 minutos: el middleware compara la hora actual con `ultima_actividad` del usuario; si se supera, responde 401. La marca se actualiza como máximo una vez por minuto para no escribir en cada petición. |
+| Almacenamiento en el cliente | `sessionStorage`, nunca `localStorage`; se borra al cerrar sesión y al recibir 401. El token no se registra en logs ni en la URL. |
+| Renovación | No hay refresh token en la v1. Al expirar, se vuelve a iniciar sesión. Es una ausencia justificada: 8 horas cubren una jornada de laboratorio y el refresh agrega rotación, almacenamiento y revocación. |
+| Cierre de sesión | El cliente borra el token y el servidor incrementa `token_version`, con lo que todos los tokens anteriores del usuario dejan de ser válidos. |
+| Usuario desactivado | En cada petición autenticada se carga el usuario; si `activo` es falso, se responde 401 y el cliente borra el token. |
+| Cambio de rol o contraseña | Se incrementa `token_version`; el usuario debe autenticarse de nuevo. |
+| Firma y errores | Firma inválida, token vencido, versión antigua o usuario inexistente producen 401, nunca 403: la identidad no es válida. |
+| CSRF | No aplica: el token viaja en la cabecera `Authorization`, no en una cookie. Se evita enviar credenciales automáticas y se restringe CORS. |
+| Rate limiting | Se limita el inicio de sesión por IP y usuario para frenar fuerza bruta; los intentos fallidos se registran sin contraseña. |
 
-**Por qué una tabla y no memoria.** Una sesión en memoria se pierde al reiniciar el proceso y no permite validar el usuario activo con la misma claridad. Una tabla en PostgreSQL añade una consulta por petición, pero el volumen es pequeño y el beneficio —persistencia, revocación y auditoría— es mayor. Si el rendimiento se convierte en un problema medido, se puede añadir una caché corta; no se optimiza antes de medir.
+**Por qué no un refresh token.** Un refresh token existe para mantener sesiones largas sin reautenticar. Con 8 horas absolutas y una aplicación de uso académico, agrega una cookie o un almacén, rotación, detección de reutilización y revocación. El costo supera el beneficio y no mejora las reglas del proyecto.
+
+**Dónde se guarda el estado mínimo.** `Usuario` incorpora `token_version` y `ultima_actividad`. No se guarda una tabla de sesiones ni una lista de tokens emitidos; la versión invalida todos los tokens de un usuario a la vez, que es el caso de uso real (desactivación, cambio de contraseña, cierre de sesión).
 
 ### 8.5 Autorización en dos niveles
 
-La autorización es independiente de que la credencial sea una cookie o un token. Se implementa en un único componente:
+Una vez validado el token, la autorización se implementa en un único componente y no depende de que la credencial sea JWT o cookie:
 
 - **Nivel de rol.** La ruta declara la operación; el middleware consulta la matriz de roles de `matriz_actores.md` §5. Si el rol no tiene la operación, responde 403 antes de tocar el caso de uso.
 - **Nivel de alcance.** El caso de uso carga el recurso y consulta la política con el actor, la operación y el recurso. La política resuelve `own`, `grupo`, `global operativo` o `global`. Si el recurso no existe, 404; si existe pero está fuera de alcance, 403.
@@ -588,17 +591,17 @@ Se recomienda **argon2id** para almacenar contraseñas. Es un algoritmo moderno,
 
 ### 8.7 CORS, rate limiting y variables de entorno
 
-**CORS.** La recomendación es servir el frontend construido desde el mismo proceso Express, en el mismo origen que la API. Así no hay CORS en producción, las cookies funcionan sin configuraciones especiales y se elimina una fuente de errores. En desarrollo, Vite puede redirigir las llamadas al backend, también sin CORS. Si por alguna razón se separan los orígenes, se permite únicamente el origen exacto del frontend, con credenciales, sin comodines, y la cookie se configura con `SameSite=None` y `Secure`; eso es más complejo y no se recomienda para la v1.
+**CORS.** En producción, Express sirve la construcción de React y la API bajo el mismo origen, así que no hay CORS. En desarrollo, Vite redirige las llamadas al backend y tampoco hay CORS. Si por alguna razón se separan los orígenes, se permite únicamente el origen exacto del frontend, con `Authorization` y `Content-Type` en la lista de cabeceras, sin comodines y sin `credentials`. El token no viaja en cookies, así que no se configura `SameSite`; la protección depende de HTTPS, CSP y del cuidado con XSS.
 
 **Rate limiting.** Se limita el inicio de sesión y las operaciones sensibles (cambio de contraseña, alta de usuarios) por combinación de IP y usuario, con una ventana y un número de intentos conservadores. El objetivo es frenar fuerza bruta y abuso básico, no construir un sistema anti-DDoS. Los intentos fallidos se registran sin guardar la contraseña. Para una sola instancia, un contador en memoria es suficiente; si se escala, se usa un almacén compartido. Se evita el bloqueo permanente de cuentas por denegación de servicio; es preferible un retraso progresivo y un registro.
 
-**Variables de entorno.** La configuración sensible vive fuera del repositorio y se valida al arrancar. Como mínimo: entorno de ejecución, puerto, cadena de conexión a la base, secreto de sesión, origen permitido si hay CORS, nivel de logs y duración de sesión si se hace configurable. El secreto de sesión debe ser largo y aleatorio; la cadena de conexión contiene una contraseña y se trata como secreto. Se versiona solo un archivo de ejemplo con marcadores, nunca el archivo real. Si falta una variable obligatoria o tiene un formato inválido, la aplicación no arranca y muestra un mensaje claro en el log; no se inventan valores por defecto para secretos.
+**Variables de entorno.** La configuración sensible vive fuera del repositorio y se valida al arrancar. Como mínimo: entorno de ejecución, puerto, cadena de conexión a la base, secreto JWT, duración del token (8 horas), minutos de inactividad (30), origen permitido si hay CORS y nivel de logs. El secreto JWT debe ser largo y aleatorio; la cadena de conexión contiene una contraseña y se trata como secreto. Se versiona solo un archivo de ejemplo con marcadores, nunca el archivo real. Si falta una variable obligatoria o tiene un formato inválido, la aplicación no arranca y muestra un mensaje claro en el log; no se inventan valores por defecto para secretos.
 
-**Cabeceras y otros controles.** Se recomienda un middleware de cabeceras de seguridad (CSP compatible con la construcción de React, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` y HSTS en producción). La CSP debe permitir solo los orígenes necesarios; no se usa `unsafe-inline` si se puede evitar. Las cookies y los tokens nunca se registran. Las dependencias se revisan con una herramienta de auditoría antes de la entrega.
+**Cabeceras y otros controles.** Se recomienda un middleware de cabeceras de seguridad (CSP compatible con la construcción de React, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` y HSTS en producción). La CSP debe permitir solo los orígenes necesarios; no se usa `unsafe-inline` si se puede evitar. Los tokens y las contraseñas nunca se registran. Las dependencias se revisan con una herramienta de auditoría antes de la entrega.
 
-### 8.8 Si se exigiera JWT: modo de respaldo
+### 8.8 Modo alternativo: sesiones con cookie HttpOnly
 
-Si una autoridad académica exige JWT, la implementación menos riesgosa sería: token de acceso de vida corta en memoria (nunca en `localStorage`), token de refresco en cookie `HttpOnly` con rotación, una versión de token o lista de revocación por usuario, y validación del usuario activo en cada operación. Aun así, habría que resolver expiración por inactividad y cierre de sesión inmediato con estado en el servidor, con lo que se duplicaría parte de lo que una sesión ya resuelve. Se documentaría como una decisión de cumplimiento, no como una mejora técnica. La autorización en dos niveles se mantendría igual.
+Si el profesor o el equipo prefiere sesiones, el diseño de respaldo es una cookie `HttpOnly`, `Secure` en producción y `SameSite=Lax`, con una tabla de sesiones en PostgreSQL, token CSRF para las operaciones que cambian estado, expiración absoluta de 8 horas y 30 minutos de inactividad. Se documentaría como un cambio de D-06 y no se mezclaría con JWT en la misma implementación. La autorización en dos niveles y las pruebas 401/403/404/409 no cambian.
 
 ---
 
@@ -666,7 +669,7 @@ La convención debe ser estable para que las pruebas de permisos sean inequívoc
 | Código | Situación | Ejemplos | Quién lo produce |
 |---|---|---|---|
 | **400** | Petición mal formada o con forma inválida. | JSON inválido, campo obligatorio ausente, tipo incorrecto, parámetro de consulta con formato inválido. | Validación de transporte con Zod. |
-| **401** | No hay identidad válida. | Sin sesión, sesión expirada, inactividad superada, usuario desactivado, credenciales inválidas en el inicio de sesión. | Middleware de autenticación y caso de uso de login. |
+| **401** | No hay identidad válida. | Sin token, token expirado o inválido, inactividad superada, usuario desactivado, credenciales inválidas en el inicio de sesión. | Middleware de autenticación y caso de uso de login. |
 | **403** | Hay identidad, pero falta permiso. | Rol sin la operación; registro ajeno existente; administrador que intenta autorizar; docente de otro grupo. | Middleware de rol y política de alcance. |
 | **404** | El recurso no existe. | Identificador inexistente; ruta no encontrada. | Caso de uso o manejador de rutas. |
 | **409** | Conflicto con el estado actual, límite o concurrencia. | Entregar una solicitud no `AUTORIZADA`; tercera solicitud activa; doble entrega; equipo ya prestado; solicitud `EN_PRESTAMO` que se intenta anular; código de inventario duplicado. | Dominio, repositorio o manejador de restricciones. |
@@ -674,7 +677,7 @@ La convención debe ser estable para que las pruebas de permisos sean inequívoc
 | **500** | Error inesperado. | Fallo de conexión, error no controlado. | Manejador central; se registra con traza solo en el servidor. |
 
 **Reglas de interpretación.**
-- **401 frente a 403.** Si la identidad no es válida o dejó de serlo, 401. Si la identidad es válida pero el rol o el alcance no permiten la operación, 403. Un usuario desactivado con sesión abierta recibe 401, no 403, porque su identidad dejó de ser válida.
+- **401 frente a 403.** Si la identidad no es válida o dejó de serlo, 401. Si la identidad es válida pero el rol o el alcance no permiten la operación, 403. Un usuario desactivado con un token aún vigente recibe 401, no 403, porque su identidad dejó de ser válida.
 - **403 frente a 404.** Un registro ajeno **existente** responde 403; un registro inexistente responde 404. Ocultar un registro ajeno como 404 haría ambigua la prueba de RNF-01. Se acepta que un usuario autenticado pueda inferir que el registro existe; es un sistema interno y la alternativa complica la verificación.
 - **409 frente a 422.** 409 cuando el dato es válido en abstracto pero choca con el estado actual, un límite o una concurrencia. 422 cuando el dato es inválido por una regla de negocio, independientemente del estado. Un equipo repetido dentro de una solicitud es 422; un código de inventario duplicado es 409 porque choca con una restricción de unicidad.
 - **403 frente a 409 en la anulación.** Se respeta la matriz: el alumno que intenta anular una solicitud `AUTORIZADA` recibe 403 porque esa operación no está disponible para él en ese estado; si la solicitud ya está `EN_PRESTAMO`, recibe 409 porque el estado actual impide completar la operación. La diferencia es semántica y debe reflejarse en el tipo de error del dominio.
@@ -694,7 +697,7 @@ La propuesta es un repositorio con `backend`, `frontend` y `shared/contracts`. E
 | Herramienta | Nivel | Función | Por qué se propone |
 |---|---|---|---|
 | **Vitest** | Unitario y de integración | Ejecuta pruebas de dominio, aplicación y API en TypeScript. | Un solo ejecutor para backend y frontend, rápido y con buena integración con Vite. Si el equipo ya domina Jest, Jest es aceptable y no cambia la arquitectura. |
-| **Supertest** | Integración de API | Cliente HTTP para probar rutas, códigos, cookies y cuerpos de respuesta. | Permite usar un agente que conserva cookies de sesión y verificar 401/403/404/409/422 contra la aplicación real. |
+| **Supertest** | Integración de API | Cliente HTTP para probar rutas, códigos, cabeceras y cuerpos de respuesta. | Permite enviar el token Bearer y verificar 401/403/404/409/422 contra la aplicación real. |
 | **React Testing Library** | Componentes | Prueba la interfaz desde el punto de vista del usuario. | Evita probar detalles internos de React y se enfoca en lo que el usuario ve y hace. |
 | **Playwright** | Extremo a extremo | Abre un navegador real y recorre el flujo completo. | Verifica la integración frontend-backend y las guardas de ruta en un navegador. Es opcional si el tiempo aprieta; la API ya cubre el flujo. |
 | **Postman o Bruno** | Manual y exploratorio | Colecciones para probar endpoints y compartir ejemplos. | Útil para depurar y para la demostración; no sustituye las pruebas automatizadas. Bruno es más amigable con Git si se quiere versionar la colección. |
@@ -721,10 +724,10 @@ La pirámide favorece muchas pruebas de dominio rápidas, menos pruebas de integ
 | Caso | Preparación | Acción | Resultado esperado | Nivel |
 |---|---|---|---|---|
 | **Tercera solicitud activa** | Alumno con 2 solicitudes activas (`PENDIENTE`, `AUTORIZADA` o `EN_PRESTAMO`). | Intenta crear una tercera. | **409**; no se crea ninguna fila; el conteo sigue en 2. | API / dominio. |
-| **Doble entrega del mismo equipo** | Solicitud `AUTORIZADA` con un equipo `DISPONIBLE`; dos sesiones de encargado. | Ambas confirman la entrega a la vez. | Una responde 201 y la otra **409**; el equipo queda `PRESTADO` una sola vez; hay un solo préstamo y un solo movimiento de entrega. | Integración / concurrencia. |
+| **Doble entrega del mismo equipo** | Solicitud `AUTORIZADA` con un equipo `DISPONIBLE`; dos encargados autenticados. | Ambas confirman la entrega a la vez. | Una responde 201 y la otra **409**; el equipo queda `PRESTADO` una sola vez; hay un solo préstamo y un solo movimiento de entrega. | Integración / concurrencia. |
 | **Devolución dañada** | Solicitud `EN_PRESTAMO` con un equipo. | El encargado registra devolución con daño y observación. | Solicitud `DEVUELTA_CON_DANO`; equipo `EN_REVISION`; movimiento con observación; el equipo no aparece como solicitable; una nueva entrega se rechaza con 409. | API / dominio. |
 | **Acceso a solicitud ajena** | Alumno A con una solicitud; alumno B autenticado. | B consulta el detalle por identificador. | **403** si la solicitud existe; **404** si el identificador no existe; no se devuelven datos de A. | API / permisos. |
-| Usuario desactivado | Sesión abierta de un usuario; el administrador lo desactiva. | El usuario hace su siguiente operación. | **401**; la sesión se destruye; su historial sigue consultable por los roles autorizados. | API / seguridad. |
+| Usuario desactivado | Token vigente de un usuario; el administrador lo desactiva. | El usuario hace su siguiente operación. | **401**; el token deja de ser válido; su historial sigue consultable por los roles autorizados. | API / seguridad. |
 | Administrador autoriza | Solicitud `PENDIENTE`. | El administrador intenta autorizar. | **403**; solo puede reasignar. | API / permisos. |
 | Docente de otro grupo | Solicitud de un alumno de otro grupo. | El docente intenta autorizar por identificador. | **403** si existe; **404** si no existe. | API / permisos. |
 | Alumno anula una `AUTORIZADA` | Solicitud `AUTORIZADA` del alumno. | El alumno intenta anularla. | **403**; si ya está `EN_PRESTAMO`, **409**. | API / permisos. |
@@ -810,19 +813,19 @@ La vía principal es Windows 11 con Node.js y PostgreSQL nativos. El entorno ya 
 
 | Variable | Propósito | ¿Secreta? | Validación |
 |---|---|---|---|
-| Entorno de ejecución | Distinguir desarrollo, pruebas y producción; activar o desactivar cookies seguras y logs. | No | Valor permitido entre un conjunto cerrado. |
+| Entorno de ejecución | Distinguir desarrollo, pruebas y producción; configurar logs y orígenes permitidos. | No | Valor permitido entre un conjunto cerrado. |
 | Puerto | Puerto HTTP del backend. | No | Entero válido. |
 | Cadena de conexión a la base | Ubicación, nombre, usuario y contraseña de PostgreSQL. | **Sí** | Formato de conexión y presencia obligatoria. |
-| Secreto de sesión | Firma o protección del identificador de sesión. | **Sí** | Longitud y entropía mínimas; obligatorio. |
+| Secreto JWT | Firma y verificación de los tokens. | **Sí** | Longitud y entropía mínimas; obligatorio. |
 | Origen del frontend | Origen permitido si el frontend se sirve separado. | No | URL exacta; vacío si es mismo origen. |
 | Nivel de logs | Verbosidad de los logs. | No | Valor permitido. |
-| Duración de sesión | Horas absolutas y minutos de inactividad, si se hacen configurables. | No | Enteros positivos; valores por defecto 8 horas y 30 minutos. |
+| Duración del token | Horas absolutas y minutos de inactividad, si se hacen configurables. | No | Enteros positivos; valores por defecto 8 horas y 30 minutos. |
 
 La validación se hace al arrancar con Zod. Si falta una variable obligatoria o tiene un formato inválido, la aplicación no arranca y muestra un mensaje claro en el log, sin imprimir el valor. Se versiona solo un archivo de ejemplo con marcadores; el archivo real está ignorado por Git. Las credenciales de demostración no se reutilizan en producción y no se publican en el repositorio.
 
 ### 11.5 Logs y health check
 
-**Logs.** Estructurados, con fecha, nivel, identificador de petición, identificador de actor, rol, operación, recurso, resultado, código HTTP y duración. Se registran los rechazos 401/403/409 y los errores 500; los 500 llevan traza solo del lado servidor. Nunca se registran contraseñas, tokens, cookies, cuerpos completos con datos personales ni consultas con parámetros sensibles. En local se puede escribir a consola; en hosting, a la salida estándar. La rotación la maneja el entorno o una biblioteca de logs; no se construye una plataforma de observabilidad.
+**Logs.** Estructurados, con fecha, nivel, identificador de petición, identificador de actor, rol, operación, recurso, resultado, código HTTP y duración. Se registran los rechazos 401/403/409 y los errores 500; los 500 llevan traza solo del lado servidor. Nunca se registran contraseñas, tokens, cuerpos completos con datos personales ni consultas con parámetros sensibles. En local se puede escribir a consola; en hosting, a la salida estándar. La rotación la maneja el entorno o una biblioteca de logs; no se construye una plataforma de observabilidad.
 
 **Health check.** Un punto de salud que comprueba que la aplicación responde y que la base es accesible. Devuelve un estado y una versión, sin datos sensibles. Si la base no responde, el health check falla y el hosting puede reiniciar o marcar el servicio como no disponible. No se usa para exponer métricas internas ni para consultar datos.
 
@@ -852,13 +855,13 @@ La topología mínima es: un navegador → un proceso Node.js que sirve la API y
 
 | Pieza | Función en la integración |
 |---|---|
-| Navegador | Ejecuta la aplicación React, guarda la cookie de sesión y llama a la API. |
-| Frontend React + Vite | Renderiza pantallas por rol, valida formularios con Zod, envía cookies y traduce errores a mensajes. En producción se sirve como archivos estáticos desde el mismo proceso Express. |
+| Navegador | Ejecuta la aplicación React, guarda el token en `sessionStorage` y llama a la API. |
+| Frontend React + Vite | Renderiza pantallas por rol, valida formularios con Zod, envía el token y traduce errores a mensajes. En producción se sirve como archivos estáticos desde el mismo proceso Express. |
 | API Express | Recibe HTTP, asigna identificador de petición, valida sesión, comprueba rol, valida forma, delega en el caso de uso y traduce el resultado a HTTP. |
 | Aplicación | Orquesta el caso de uso, abre la transacción, aplica la autorización de alcance, invoca el dominio y el historial. |
 | Dominio | Decide transiciones, invariantes y cálculos; no conoce HTTP, Prisma ni React. |
 | Prisma | Traduce el modelo y las consultas al SQL de PostgreSQL; gestiona migraciones y transacciones. |
-| PostgreSQL | Persiste usuarios, grupos, inventario, solicitudes, préstamos, movimientos, parámetros, incidencias y sesiones. Aplica restricciones. |
+| PostgreSQL | Persiste usuarios, grupos, inventario, solicitudes, préstamos, movimientos, parámetros, incidencias y versiones de token. Aplica restricciones. |
 | Tarea programada | Ejecuta el vencimiento de solicitudes y el respaldo; es idempotente y registra movimientos. |
 | Logs y health check | Permiten diagnosticar y saber si la aplicación y la base están vivas. |
 
@@ -873,7 +876,7 @@ La topología mínima es: un navegador → un proceso Node.js que sirve la API y
 7. **Caso de uso y transacción.** Para comandos, la aplicación abre la transacción antes de leer el estado que va a modificar; después carga el recurso.
 8. **Autorización de alcance.** La política recibe actor, operación y recurso. Si el recurso no existe, **404**; si existe pero está fuera de alcance, **403**.
 9. **Dominio.** Se valida la transición, la disponibilidad, el límite de solicitudes, las fechas y la observación exigida. Una transición no permitida o un límite superado produce **409** o **422** según la convención de §9.3.
-10. **Persistencia y concurrencia.** Los repositorios actualizan con control de concurrencia. Si otra sesión ganó la carrera, no se actualiza nada y se responde **409**.
+10. **Persistencia y concurrencia.** Los repositorios actualizan con control de concurrencia. Si otra petición ganó la carrera, no se actualiza nada y se responde **409**.
 11. **Historial y confirmación.** El historial inserta el movimiento en la misma transacción; si no puede, se revierte todo. Se confirma y se devuelve un DTO con el estado resultante.
 12. **Manejo de error.** El manejador central traduce la excepción tipada al código HTTP, registra el evento y devuelve un mensaje comprensible sin trazas ni datos internos.
 
@@ -960,11 +963,11 @@ Este flujo replica el de `PROPUESTA_ARQUITECTURA.md` §10.2. La diferencia es qu
 - **Datos personales:** no se cargan datos reales de alumnos ni docentes en el repositorio ni en la demostración. Se usan nombres ficticios.
 - **Reinicio:** un procedimiento documentado para borrar y volver a crear la base de demostración; no se ejecuta contra la base de producción.
 
-### 12.6 Mismo origen, CORS y cookies
+### 12.6 Mismo origen, CORS y token
 
-La recomendación es **mismo origen**: en producción, Express sirve la construcción de React y la API bajo el mismo dominio; en desarrollo, Vite redirige las llamadas al backend. Así la cookie de sesión viaja sin configuraciones especiales y no hay CORS. Si se separan los orígenes, se permite solo el origen exacto del frontend, con credenciales, sin comodines; la cookie se marca `SameSite=None` y `Secure`; y se revisa que el navegador no bloquee la cookie. Es más complejo y no se recomienda para la v1.
+La recomendación es **mismo origen**: en producción, Express sirve la construcción de React y la API bajo el mismo dominio; en desarrollo, Vite redirige las llamadas al backend. Así no hay CORS en ninguno de los dos entornos. Si se separan los orígenes, se permite solo el origen exacto del frontend, sin comodines y sin credenciales automáticas; el token viaja en la cabecera `Authorization`, no en cookies.
 
-El cliente HTTP del frontend envía cookies, incluye el token CSRF en las operaciones que cambian estado y traduce los errores: 401 cierra la sesión local y redirige al login; 403 muestra “sin permiso”; 404 muestra “no encontrado”; 409 muestra el conflicto con una acción sugerida; 422 muestra los errores de campo; 500 muestra un mensaje genérico con el identificador de petición para soporte.
+El cliente HTTP del frontend envía el token en `Authorization`, lo guarda en `sessionStorage` (nunca en `localStorage`) y traduce los errores: 401 borra el token y redirige al login; 403 muestra “sin permiso”; 404 muestra “no encontrado”; 409 muestra el conflicto con una acción sugerida; 422 muestra los errores de campo; 500 muestra un mensaje genérico con el identificador de petición para soporte.
 
 ### 12.7 Contrato y trazabilidad
 
@@ -986,9 +989,9 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 | Ruteo | React Router | Última estable al instalar | Rutas, rutas anidadas y guardas por rol | Guardas claras y organización por rol | Las guardas de cliente no son seguridad |
 | Formularios | React Hook Form + Zod | Últimas estables al instalar | Formularios y validación de campos | Menos re-render, mensajes claros y esquemas compartidos | Dependencia adicional y duplicación si no se comparten esquemas |
 | Validación | Zod | Última estable al instalar | Validación de entrada y contratos | Inferencia de tipos, backend y frontend, sin decoradores | No sustituye las invariantes del dominio |
-| Sesión | Middleware de sesión + almacén PostgreSQL | Última estable compatible; verificar | Autenticación por cookie HttpOnly | Revocación inmediata, usuario activo y menos complejidad que JWT | CSRF, configuración de cookie y almacén de sesión |
+| Autenticación | JWT firmado (HS256) + versión por usuario | Última estable de la librería; verificar | Token de acceso en la cabecera Authorization | Confirma D-06; revocación por `token_version` y validación del usuario activo | XSS y almacenamiento en el cliente; sin refresh token |
 | Hash de contraseñas | argon2id (paquete argon2) | Última estable; verificar binarios para Windows | Hash y verificación de contraseñas | Memoria dura y diseño moderno | Instalación nativa; respaldo bcrypt con costo 12 |
-| Pruebas unitarias e integración | Vitest + Supertest | Últimas estables al instalar | Dominio, aplicación y API | Un ejecutor, TypeScript y agente de cookies | Curva de configuración inicial |
+| Pruebas unitarias e integración | Vitest + Supertest | Últimas estables al instalar | Dominio, aplicación y API | Un ejecutor, TypeScript y envío de token Bearer | Curva de configuración inicial |
 | Pruebas de componentes | React Testing Library | Última estable al instalar | Interfaz desde el usuario | Menos acoplamiento a detalles internos | Cobertura limitada si no se complementa |
 | Pruebas E2E | Playwright | Última estable al instalar | Flujo completo en navegador | Verifica integración y guardas reales | Descarga de navegadores y tiempo de ejecución |
 | Logs | pino o equivalente | Última estable al instalar | Logs estructurados y auditoría | request ID, niveles y bajo costo | No registrar secretos ni datos personales |
@@ -1013,7 +1016,7 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 | D-03 | Base de datos | PostgreSQL | 4,55 frente a 4,35 de MySQL |
 | D-04 | ORM | Prisma | 4,25 frente a 3,70 de SQL directo y 3,50 de Sequelize |
 | D-05 | Frontend | React + Vite + TypeScript | 4,10 frente a 3,95 de Vue y 2,95 de JavaScript puro |
-| D-06 | Seguridad | Sesiones con cookie HttpOnly + autorización en dos niveles | 4,55 frente a 3,40 de JWT; se refuta la decisión preliminar de JWT |
+| D-06 | Seguridad | JWT + autorización en dos niveles | 3,40 frente a 4,55 de sesiones en la comparación técnica; se mantiene por requisito académico y por D-06 (§8.3) |
 | D-07 | Infraestructura | Local + Docker Compose opcional solo para la base; Kubernetes rechazado | 4,75 frente a 3,55 de todo Docker y 1,80 de Kubernetes |
 | D-12 | Lenguaje | TypeScript en backend y frontend | 4,25 frente a 4,20 de JavaScript; empate técnico |
 | D-13 | Validación | Zod | 4,50 frente a 4,00 de Joi y 3,60 de class-validator |
@@ -1076,13 +1079,13 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 
 | Campo | Contenido |
 |---|---|
-| Estado | Aceptada (2026-12-09) — reemplaza la decisión preliminar de JWT |
+| Estado | Aceptada (2026-12-09) — confirma la decisión preliminar |
 | Contexto | Aplicación web de un solo origen, un solo despliegue y navegador. RNF-03 exige 8 horas absolutas y 30 minutos de inactividad; RN-14 exige que un usuario desactivado pierda acceso en su siguiente operación. La autorización debe validar rol y alcance en cada operación. |
-| Opciones | (a) Sesiones con cookie HttpOnly y autorización en dos niveles · (b) JWT con autorización en dos niveles |
-| Decisión | (a) Sesiones del lado del servidor con cookie HttpOnly, almacén en PostgreSQL y política única de autorización por rol y alcance. |
-| Justificación | Las sesiones revocan de inmediato, aplican expiración absoluta e inactividad sin piezas adicionales, validan al usuario activo en cada petición y evitan almacenar tokens en el navegador. JWT solo gana en statelessness, una ventaja que no se necesita con un solo origen y un solo despliegue; su revocación y su expiración por inactividad obligan a consultar el servidor o a mantener una lista de revocación. La comparación ponderada dio 4,55 frente a 3,40. |
-| Consecuencias | Se debe proteger CSRF con `SameSite` y un token; se debe mantener una tabla de sesiones y limpiar las expiradas; la cookie debe ser `HttpOnly`, `Secure` en producción y `SameSite=Lax`. Se actualiza la redacción de D-06 y las referencias a JWT en `PLAN_PROYECTO.md` §5.8 y §5.10. |
-| Riesgos | CSRF, XSS, cookie mal configurada, almacén de sesión mal depurado. Mitigación: token CSRF, CSP, escape de salida, cookies seguras, revisión y pruebas de expiración/desactivación. Si se exigiera JWT, se aplica el modo de respaldo de §8.8. |
+| Opciones | (a) JWT con autorización en dos niveles · (b) Sesiones con cookie HttpOnly y autorización en dos niveles |
+| Decisión | (a) JWT firmado con HS256, versión por usuario, validación del usuario activo y de la última actividad en cada petición, y política única de autorización por rol y alcance. |
+| Justificación | El enunciado del Sprint 4 pide JWT y D-06 ya lo había aceptado; el equipo mantiene esa decisión para no desviarse del requisito académico. Las desventajas frente a sesiones se mitigan con `token_version` (revocación), `ultima_actividad` (inactividad) y la consulta de `activo` (usuario desactivado). La comparación técnica dio 3,40 a JWT frente a 4,55 a sesiones; la diferencia se acepta de forma explícita y se compensa con estado mínimo, no se oculta. |
+| Consecuencias | No se usa una tabla de sesiones; se agregan `token_version` y `ultima_actividad` a `Usuario`. El token se guarda en `sessionStorage`, nunca en `localStorage`, y se borra al recibir 401 o cerrar sesión. No hay refresh token en la v1: al expirar, se vuelve a iniciar sesión. Se prueba el flujo con `Authorization: Bearer` en Supertest y en el cliente. |
+| Riesgos | XSS y robo del token, CORS abierto, token en logs, inactividad mal calculada. Mitigación: CSP, escape de salida, CORS restringido, prohibición de registrar tokens, pruebas de expiración y desactivación, y `token_version` en cada cambio sensible. |
 | Evidencia | `docs/PROPUESTA_STACK.md` §8; `docs/matriz_actores.md` §5 y §7.3; `docs/PROPUESTA_ARQUITECTURA.md` §10.6 y §10.7. |
 
 ### 14.7 D-07 · Infraestructura
@@ -1132,7 +1135,7 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 | Contexto | Se deben probar reglas de dominio, transacciones, permisos 401/403/404/409 y el flujo completo. El equipo es pequeño y el tiempo de configuración importa. |
 | Opciones | (a) Vitest + Supertest + React Testing Library + Playwright · (b) Jest + Supertest + React Testing Library + Playwright · (c) solo pruebas manuales |
 | Decisión | (a) Vitest + Supertest + React Testing Library + Playwright, con PostgreSQL real para integración. Jest + Supertest es aceptable si el equipo ya lo domina. |
-| Justificación | Vitest comparte configuración con Vite, ejecuta TypeScript sin fricción y permite un solo ejecutor para backend y frontend; Supertest prueba la API con cookies; Playwright cubre el flujo crítico en navegador. Las pruebas manuales no sustituyen la suite. |
+| Justificación | Vitest comparte configuración con Vite, ejecuta TypeScript sin fricción y permite un solo ejecutor para backend y frontend; Supertest prueba la API con token Bearer; Playwright cubre el flujo crítico en navegador. Las pruebas manuales no sustituyen la suite. |
 | Consecuencias | Hay que mantener una base de pruebas separada y un sembrador determinista. Playwright puede quedar fuera de cada push y ejecutarse antes de la demo. No se fija un porcentaje de cobertura; se exige trazabilidad RN-01…RN-21. |
 | Riesgos | Tiempo de configuración, pruebas frágiles, datos compartidos. Mitigación: empezar por dominio y API, usar fixtures, limpiar por prueba y reservar E2E para el flujo central. |
 | Evidencia | `docs/PROPUESTA_STACK.md` §10; `docs/PROPUESTA_ARQUITECTURA.md` §10.9. |
@@ -1159,7 +1162,7 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 | 1 | **PostgreSQL no está instalado o la instalación falla.** | Media | Alto | Tratar la instalación como prerrequisito del Sprint 6; usar el instalador oficial; verificar el servicio y la conexión; documentar el procedimiento; tener Docker o una base alojada como respaldo. | El health check no conecta; pgAdmin o `psql` no abren; la base no aparece en el servicio de Windows. |
 | 2 | **Curva de TypeScript.** | Media | Medio | Limitar el uso a tipos básicos e inferencia; evitar genéricos avanzados; revisar en pareja; empezar por auth e inventario; decidir al inicio del Sprint 6 si se pasa a JavaScript con JSDoc. | El primer módulo tarda más de lo previsto; aparecen `any` por todos lados; el equipo evita tipar los límites. |
 | 3 | **Prisma en Windows.** | Media | Medio | Probar una migración y el cliente en la primera semana; fijar versiones; permitir el motor en el antivirus; usar Docker o WSL como respaldo; aislar SQL nativo. | Error de motor binario, migración bloqueada, comportamiento distinto entre máquinas. |
-| 4 | **Cookie de sesión, CSRF o XSS.** | Media | Alto | Cookie `HttpOnly`, `Secure` y `SameSite=Lax`; token CSRF; CSP; escape de salida; no guardar tokens en `localStorage`; revisar dependencias. | Una cookie accesible por JavaScript; una operación de cambio de estado sin token CSRF; CORS abierto. |
+| 4 | **Token en el navegador, XSS o CORS abierto.** | Media | Alto | Guardar el token en `sessionStorage` y no en `localStorage`; CSP y escape de salida; no registrar tokens; CORS restringido; expiración corta y `token_version`; revisar dependencias. | Un token en `localStorage`; una CSP ausente; un origen permitido con comodín; un token visible en logs o en la URL. |
 | 5 | **No hay Docker.** | Alta | Medio | No hacer de Docker un requisito; instalar PostgreSQL nativo; usar el servicio PostgreSQL de CI para las pruebas; documentar la alternativa. | Docker Desktop no arranca; WSL2 no está disponible; el equipo intenta depender de Compose para la demo. |
 | 6 | **Un solo entorno y riesgo de pérdida de datos.** | Media | Alto | Separar base de desarrollo, pruebas y demostración; respaldo diario; probar la restauración; no ejecutar pruebas contra la base de demo; documentar el runbook. | Se prueba contra la base de demo; nunca se restauró un respaldo; no hay una base de pruebas. |
 | 7 | **Erosión de módulos en Express.** | Media | Alto | Estructura por módulo; reglas de importación; revisión cruzada; análisis de dependencias; pruebas de API; una política única de autorización. | Un módulo importa la infraestructura de otro; un controlador tiene reglas de estado; aparece un módulo “Dios”. |
@@ -1167,7 +1170,7 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 | 9 | **Límites del hosting gratuito.** | Media | Medio | Mantener la demo local como principal; verificar límites y región; calentar el servicio antes de presentar; tener un plan B local. | El servicio tarda en despertar; la base alcanza el límite de conexiones; la demo depende de la red. |
 | 10 | **Tiempo y crecimiento del alcance.** | Alta | Alto | Priorizar RF de prioridad Alta; recortar los de prioridad Baja; no agregar notificaciones, QR, app móvil ni reportería avanzada; demo semanal; definir “terminado”. | Pasan semanas sin flujo completo; las tareas no se pueden trazar a un RF, RN o RNF; se discuten funciones fuera de alcance. |
 
-**Riesgo transversal.** El riesgo 4 es el más delicado porque combina seguridad y experiencia: una cookie mal configurada puede romper el login en la demo, y una CSP mal configurada puede bloquear la aplicación. La mitigación es probar el flujo de sesión en el navegador real desde el primer módulo, no al final. El riesgo 7 es el más alineado con la arquitectura: Express no impone los límites, y si el equipo los pierde, el resultado se parece a la Alternativa B que la arquitectura rechazó. La revisión de imports y una prueba que detecte accesos directos entre módulos son baratas comparadas con el costo de reestructurar al final.
+**Riesgo transversal.** El riesgo 4 es el más delicado porque combina seguridad y experiencia: un token mal almacenado puede exponerse, y una CSP mal configurada puede bloquear la aplicación. La mitigación es probar el flujo de autenticación en el navegador real desde el primer módulo, no al final. El riesgo 7 es el más alineado con la arquitectura: Express no impone los límites, y si el equipo los pierde, el resultado se parece a la Alternativa B que la arquitectura rechazó. La revisión de imports y una prueba que detecte accesos directos entre módulos son baratas comparadas con el costo de reestructurar al final.
 
 ---
 
@@ -1183,7 +1186,7 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 - **Proveedor de hosting, dominio, TLS, CI/CD y monitoreo:** se deciden si se publica; la demo local es la vía principal.
 - **Política detallada de contraseñas, alta de usuarios y recuperación de cuenta:** RF-03 es de prioridad Baja; se define antes de implementar auth.
 - **Herramienta concreta de respaldo y retención:** se elige al documentar el procedimiento; la arquitectura solo exige respaldo diario y restauración probada.
-- **Detalle de la tabla de sesiones y de parámetros:** se define con el modelo de datos del Sprint 5.
+- **Detalle de las tablas de usuarios, actividad y parámetros:** se define con el modelo de datos del Sprint 5.
 - **Tipo de identificadores y uso de enums frente a texto con restricción:** se decide en el modelo; la base y el ORM soportan ambas opciones.
 - **Endurecimiento de producción:** WAF, balanceo, réplicas, alta disponibilidad y monitoreo avanzado quedan fuera de la v1.
 
@@ -1201,7 +1204,7 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 
 | # | Hallazgo | Evidencia | Efecto | Corrección propuesta |
 |---|---|---|---|---|
-| 1 | **La decisión preliminar de JWT no encaja con los requisitos de revocación y usuario activo.** D-06 y el plan hablan de JWT; este documento recomienda sesiones. | `DECISIONES.md` D-06; `PLAN_PROYECTO.md` §5.8 T-03 y §5.10; `PROPUESTA_ARQUITECTURA.md` §10.6. | Si se implementa JWT sin revocación, RN-14 y RNF-03 quedan débiles; si se implementa con revocación, se agrega complejidad innecesaria. | Si se aprueba esta propuesta, actualizar D-06 a sesiones, cambiar T-03 a “auth y sesión” y ampliar las pruebas del Sprint 8 a 401/403/404/409. |
+| 1 | **La propuesta inicial del subagente recomendó sesiones y refutó JWT, en contra de D-06 ya aceptada y del enunciado del Sprint 4.** | `DECISIONES.md` D-06; `PLAN_PROYECTO.md` §6.4; `PROPUESTA_STACK.md` §8. | Cambiar el mecanismo obligaba a reescribir D-06, la arquitectura, el plan y las pruebas sin una ganancia funcional; ignorar la comparación habría ocultado una desventaja real. | Se mantiene JWT, se documenta la comparación en §8.2 y se añaden las mitigaciones de §8.3 y §8.4. |
 | 2 | **El prompt del Sprint 4 mezcla ORM de Node con Spring Data JPA.** | `PLAN_PROYECTO.md` §6.4: “ORM (Prisma o Spring Data JPA)” junto a “Node.js con Express o NestJS, o Spring Boot”. | La comparación de ORM no es coherente: Spring Data JPA solo aplica a Spring Boot; Prisma/Sequelize/SQL directo aplican a Node. | Separar las opciones por backend: para Node, Prisma/Sequelize/SQL directo; para Spring Boot, Spring Data JPA. |
 | 3 | **El Sprint 8 del plan habla de RN-01…RN-10 y de permisos solo 401/403.** | `PLAN_PROYECTO.md` §5.10. | Quedan fuera RN-11…RN-21 y los códigos 404/409/422, que son parte de la matriz y de D-11. | Actualizar la cobertura a RN-01…RN-21 y a 401/403/404/409/422. |
 | 4 | **Las pantallas mínimas del plan no incluyen historial ni parámetros.** | `PLAN_PROYECTO.md` §5.9: login, catálogo, solicitud, bandeja, panel del encargado, panel del administrador. | RF-19 (historial) es de prioridad Alta y RN-13/RNF-08 exigen gestionar parámetros; el panel de administrador puede incluirlos, pero no está explícito. | Añadir la vista de historial por alcance y la pantalla de parámetros al panel del administrador. |
@@ -1214,7 +1217,7 @@ Los esquemas Zod de `shared/contracts` son el contrato de transporte. El backend
 
 ### 16.4 Criterio de aprobación
 
-Esta propuesta se considera aprobada cuando el equipo y el profesor aceptan: (a) el stack de la §13; (b) las decisiones D-02…D-07 y D-12…D-15 de la §14; (c) las condiciones de seguridad de la §8, en particular la sesión con cookie HttpOnly y la autorización en dos niveles; y (d) el orden de pendientes de la §16.2, con el modelo de datos y el contrato de API como primer trabajo del Sprint 5. Cualquier cambio posterior a estas decisiones se registra en `DECISIONES.md` antes de implementarse, no se introduce de forma implícita en el código.
+Esta propuesta se considera aprobada cuando el equipo y el profesor aceptan: (a) el stack de la §13; (b) las decisiones D-02…D-07 y D-12…D-15 de la §14; (c) las condiciones de seguridad de la §8, en particular JWT, la autorización en dos niveles y la validación del usuario activo; y (d) el orden de pendientes de la §16.2, con el modelo de datos y el contrato de API como primer trabajo del Sprint 5. Cualquier cambio posterior a estas decisiones se registra en `DECISIONES.md` antes de implementarse, no se introduce de forma implícita en el código.
 
 ---
 
@@ -1230,5 +1233,24 @@ Revisión realizada el **2026-12-09**. Se verificó la propuesta de stack y se a
 | 4 | Realismo del entorno en Windows | Se confirma que PostgreSQL nativo no está instalado aún (`C:\Program Files\PostgreSQL` ausente); se detectó `docker.exe` en el equipo, por lo que queda como prerrequisito verificable al inicio del Sprint 6 |
 | 5 | Inconsistencias detectadas en documentos previos (§16.3) | Los 8 hallazgos se corrigen en `DECISIONES.md`, `PLAN_PROYECTO.md`, `matriz_actores.md` y notas de revisión al cerrar el Sprint 4 |
 
-**Conclusión:** se aprueba el stack propuesto (Node.js + Express + TypeScript, PostgreSQL, Prisma, React + Vite + TypeScript, Zod, sesiones con cookie `HttpOnly`, `argon2id`, Vitest + Supertest + React Testing Library + Playwright, ejecución local con Docker Compose opcional para la BD). Las decisiones D-02…D-07 y D-12…D-15 quedan registradas como **Aceptada** en `docs/DECISIONES.md`.
+**Conclusión:** se aprueba el stack propuesto (Node.js + Express + TypeScript, PostgreSQL, Prisma, React + Vite + TypeScript, Zod, JWT con versión por usuario, `argon2id`, Vitest + Supertest + React Testing Library + Playwright, ejecución local con Docker Compose opcional para la BD). Las decisiones D-02…D-07 y D-12…D-15 quedan registradas como **Aceptada** en `docs/DECISIONES.md`.
 
+
+
+---
+
+## 17. Registro de revisión del equipo
+
+Revisión realizada el **2026-12-09** sobre la propuesta del subagente.
+
+| # | Observación | Corrección aplicada |
+|---|---|---|
+| 1 | La propuesta recomendaba sesiones con cookie y refutaba JWT, en contra de D-06 ya aceptada y del enunciado del Sprint 4. | Se mantiene JWT, se documenta la comparación honesta y se añaden las mitigaciones de revocación, inactividad y usuario activo. |
+| 2 | La comparación de sesiones frente a JWT era técnicamente correcta, pero no distinguía requisito académico de decisión técnica. | Se separa la comparación (§8.2) de la decisión del equipo (§8.3) y se declara la desventaja aceptada. |
+| 3 | Faltaba precisar cómo se cumple RNF-03 (8 h y 30 min) con JWT. | Se añaden `token_version`, `ultima_actividad` y la regla de expiración absoluta de 8 h. |
+| 4 | El diseño original hablaba de cookies, CSRF y tabla de sesiones en varias secciones. | Se actualizaron integración, variables de entorno, pruebas, riesgos y tabla final. |
+| 5 | El ORM se comparaba con Spring Data JPA aunque el backend elegido es Node. | Se separan las opciones por backend y Spring Data JPA queda solo como referencia de Spring Boot. |
+| 6 | El Sprint 8 del plan no cubría RN-11…RN-21 ni los códigos 404/409/422. | Se registra como inconsistencia para corregir en el plan. |
+| 7 | No había evidencia de PostgreSQL instalado. | Se declara prerrequisito del Sprint 6 y se documentan las alternativas. |
+
+**Conclusión:** se aprueba el stack de §13 y las decisiones D-02…D-07 y D-12…D-15, con JWT como mecanismo de autenticación.
