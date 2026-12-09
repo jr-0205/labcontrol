@@ -1,0 +1,20 @@
+{
+  "name": "labcontrol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sistema web de inventario y control de préstamo de equipos de laboratorio",
+  "workspaces": [
+    "shared/*",
+    "backend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=@labcontrol/backend",
+    "build": "npm run build --workspace=@labcontrol/contracts && npm run build --workspace=@labcontrol/backend",
+    "typecheck": "npm run typecheck --workspace=@labcontrol/contracts && npm run typecheck --workspace=@labcontrol/backend",
+    "test": "npm run test --workspace=@labcontrol/backend"
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  }
+}
