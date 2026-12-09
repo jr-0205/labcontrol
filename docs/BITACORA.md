@@ -18,22 +18,30 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | 2026-12-09 | 2 | Matriz de actores, permisos y gobernanza cerrada | `docs/matriz_actores.md` | Hecho |
 | 2026-12-09 | 3 | Arquitectura: A 4,20 · B 3,80 · C 1,60; se elige el monolito modular | `docs/PROPUESTA_ARQUITECTURA.md` | Hecho |
 | 2026-12-09 | 4 | Stack aprobado: Express + TS, PostgreSQL, Prisma, React + Vite, Zod, sesiones HttpOnly | `docs/PROPUESTA_STACK.md` | Hecho |
-| — | 5 | Plan de actuación detallado | `docs/PLAN_DESARROLLO.md` | Pendiente |
+| 2026-12-09 | 5 | Plan de actuación detallado (modelo BD, endpoints, pantallas, matriz pruebas, T-01…T-18) | `docs/PLAN_DESARROLLO.md` | Hecho |
 
 ## 2. Informes de ejecución (Sprints 6–8)
 
 | Fecha | Tarea | Módulo | Informe | Estado |
 |---|---|---|---|---|
-| — | T-01 | Configuración | `docs/informes/INFORME_T-01.md` | Pendiente |
-| — | T-02 | Base de datos | `docs/informes/INFORME_T-02.md` | Pendiente |
-| — | T-03 | Usuarios y roles | `docs/informes/INFORME_T-03.md` | Pendiente |
-| — | T-04 | Inventario | `docs/informes/INFORME_T-04.md` | Pendiente |
-| — | T-05 | Disponibilidad | `docs/informes/INFORME_T-05.md` | Pendiente |
-| — | T-06 | Solicitudes | `docs/informes/INFORME_T-06.md` | Pendiente |
-| — | T-07 | Autorización | `docs/informes/INFORME_T-07.md` | Pendiente |
-| — | T-08 | Entregas | `docs/informes/INFORME_T-08.md` | Pendiente |
-| — | T-09 | Devoluciones y daños | `docs/informes/INFORME_T-09.md` | Pendiente |
-| — | T-10 | Historial | `docs/informes/INFORME_T-10.md` | Pendiente |
+| — | T-01 | Configuración y verificación PostgreSQL | `docs/informes/INFORME_T-01.md` | Pendiente |
+| — | T-02 | Base de datos y migraciones | `docs/informes/INFORME_T-02.md` | Pendiente |
+| — | T-03 | Auth (sesiones/CSRF), usuarios y grupos | `docs/informes/INFORME_T-03.md` | Pendiente |
+| — | T-04 | Inventario y puerto de historial | `docs/informes/INFORME_T-04.md` | Pendiente |
+| — | T-05 | Disponibilidad y parámetros | `docs/informes/INFORME_T-05.md` | Pendiente |
+| — | T-06 | Solicitudes (alumno) | `docs/informes/INFORME_T-06.md` | Pendiente |
+| — | T-07 | Autorización, reasignación, anulación y caducidad | `docs/informes/INFORME_T-07.md` | Pendiente |
+| — | T-08 | Entregas atómicas y concurrencia | `docs/informes/INFORME_T-08.md` | Pendiente |
+| — | T-09 | Devoluciones, daños, revisión e incidencias | `docs/informes/INFORME_T-09.md` | Pendiente |
+| — | T-10 | Historial, reportes y matriz 28 operaciones | `docs/informes/INFORME_T-10.md` | Pendiente |
+| — | T-11 | Frontend base, login y guardas por rol | `docs/informes/INFORME_T-11.md` | Pendiente |
+| — | T-12 | Catálogo, solicitudes del alumno e incidencias | `docs/informes/INFORME_T-12.md` | Pendiente |
+| — | T-13 | Bandeja del docente | `docs/informes/INFORME_T-13.md` | Pendiente |
+| — | T-14 | Panel del encargado | `docs/informes/INFORME_T-14.md` | Pendiente |
+| — | T-15 | Panel de administrador e historial/reportes | `docs/informes/INFORME_T-15.md` | Pendiente |
+| — | T-16 | Integración mismo-origen y endurecimiento HTTP | `docs/informes/INFORME_T-16.md` | Pendiente |
+| — | T-17 | Pruebas E2E, Postman/Bruno, RNF-04 y reporte | `docs/informes/INFORME_T-17.md` | Pendiente |
+| — | T-18 | Respaldo/restauración, README final y demo | `docs/informes/INFORME_T-18.md` | Pendiente |
 
 ## 3. Sesiones de trabajo
 
@@ -44,6 +52,7 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | 2026-12-09 | — | — | Sprint 2: matriz de actores, 13 decisiones cerradas y documentos reconciliados | Diseñar la arquitectura (Sprint 3) |
 | 2026-12-09 | — | — | Sprint 3: arquitectura comparada (A 4,20 · B 3,80 · C 1,60) y D-01 aceptada | Elegir el stack (Sprint 4) |
 | 2026-12-09 | — | — | Sprint 4: stack aprobado (D-02…D-07, D-12…D-15), JWT refutado a favor de sesiones HttpOnly y 8 inconsistencias corregidas | Elaborar plan de desarrollo (Sprint 5) |
+| 2026-12-09 | — | — | Sprint 5: plan de desarrollo cerrado (`PLAN_DESARROLLO.md`: modelo BD, 37 endpoints, pantallas, matriz RN-01…RN-21 y tareas T-01…T-18) | Iniciar Sprint 6 con T-01 tras autorización |
 
 ---
 

@@ -1,8 +1,8 @@
 # LabControl — Plan del proyecto
 
-> **Versión:** 0.3
+> **Versión:** 0.4
 > **Fecha:** 2026-12-09
-> **Estado:** Sprints 0–4 completados — siguiente: Sprint 5 (plan de actuación)
+> **Estado:** Sprints 0–5 completados — siguiente: Sprint 6 (`T-01`, configuración y PostgreSQL)
 > **Referencia:** PDF de la asignatura (8 fases) + decisiones del equipo
 
 ---
@@ -598,7 +598,6 @@ Un commit por tarea o por bloque lógico. Nunca subir `.env` ni credenciales.
 
 ## 11. Próximo paso inmediato
 
-1. Revisar y aprobar este plan (ajustar semanas, equipo y stack).
-2. Crear el repositorio en GitHub y hacer el primer commit (Sprint 0).
-3. Lanzar el prompt del Sprint 1 y registrar la conversación.
-4. Revisar el análisis de la IA con la lista de recortes (sección 3.1) antes de aprobarlo.
+1. Sprints 0 a 5 cerrados y documentados (`docs/PLAN_DESARROLLO.md` aprobado).
+2. Autorizar la ejecución de **`T-01`** (Sprint 6): inicializar workspaces, verificar/instalar PostgreSQL y validar `/api/health`.
+3. Ejecutar una o dos tareas por sesión con informe en `docs/informes/INFORME_T-XX.md`, pruebas en verde y commit antes de avanzar.

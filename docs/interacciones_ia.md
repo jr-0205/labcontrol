@@ -24,6 +24,7 @@ con un subagente de OpenCode. La evidencia se conserva igual; solo cambia la her
 | IC-002 | 2026-12-09 | 2 | Matriz de actores y permisos | Subagente OpenCode | Ver entrada |
 | IC-003 | 2026-12-09 | 3 | Propuesta de arquitectura | Subagente OpenCode | Ver entrada |
 | IC-004 | 2026-12-09 | 4 | Propuesta de stack tecnológico | Subagente OpenCode / Antigravity | Ver entrada |
+| IC-005 | 2026-12-09 | 5 | Plan de desarrollo (Sprint 5) | Antigravity | Ver entrada |
 
 ---
 
@@ -257,6 +258,55 @@ Sin código hasta aprobar el stack. Guarda en docs/PROPUESTA_STACK.md.
 - Documento: `docs/PROPUESTA_STACK.md` v1.1
 - Avance: `docs/avances/2026-12-09_sprint-4_stack.md`
 - Decisiones: `docs/DECISIONES.md` D-02…D-07, D-12…D-15
+- Commit: `4d49336`
+
+---
+
+## IC-005 · Plan de desarrollo y diseño técnico (Sprint 5)
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 2026-12-09 |
+| Sprint / tarea | Sprint 5 |
+| Herramienta | Antigravity |
+| Archivo generado | `docs/PLAN_DESARROLLO.md` |
+
+**Prompt enviado**
+
+```text
+Continúa con el Sprint 4 en adelante, cerrando la documentación de planeación según los
+documentos aprobados (análisis, matriz de actores, arquitectura D-01 y stack D-02…D-07,
+D-12…D-15). Genera docs/PLAN_DESARROLLO.md con modelo de datos detallado, catálogo de
+endpoints y contrato de errores, pantallas mínimas con guardas por rol, matriz de pruebas
+RN-01…RN-21 y 28 operaciones, y tareas pequeñas verificables (T-01…T-18) sin ejecutar código.
+```
+
+**Resumen de la respuesta**
+
+- Se generó `docs/PLAN_DESARROLLO.md` v1.0 con 8 secciones:
+  1. Modelo de datos detallado (13 tablas, enums, `CHECK`, `PK`, índice parcial único `uq_equipo_prestamo_activo` para RN-16, usuario `labcontrol_app` sin `UPDATE`/`DELETE` en `movimientos` para RN-15, tabla `sesiones` y `parametros`).
+  2. Catálogo completo de endpoints `/api` con roles/alcance, token CSRF y códigos fijos `400/401/403/404/409/422` (D-11).
+  3. Diseño funcional de pantallas mínimas con guardas por rol y diálogos de confirmación (RNF-06).
+  4. Matriz de cobertura `RN-01`…`RN-21` + suite de las 28 operaciones de `matriz_actores.md`.
+  5. Desglose de 18 tareas verificables (`T-01`…`T-18`) para Sprints 6, 7 y 8, incluyendo verificación/instalación de PostgreSQL en `T-01` y estrategia de integración mismo-origen en `T-11`…`T-16`.
+
+**Evaluación propia**
+
+| Aspecto | Valoración | Comentario |
+|---|---|---|
+| ¿Respeta D-01 y el stack? | Sí | Mantiene los 8 módulos, capas internas, sesiones `HttpOnly` + CSRF, Prisma y Zod |
+| ¿Cierra los 5 pendientes de `PROPUESTA_STACK.md` §16.2? | Sí | Cubre modelo, API, pantallas, matriz de pruebas y verificación de PostgreSQL |
+| ¿Las tareas son pequeñas y verificables? | Sí | Cada `T-XX` define dependencias, archivos, criterios de terminación y pruebas |
+| ¿Respeta la regla de no generar código en Sprint 5? | Sí | Ningún archivo de código ni configuración ejecutada todavía |
+
+**Decisión del equipo**
+
+- Aprobado para iniciar el Sprint 6 con la tarea `T-01` previa autorización.
+
+**Evidencia**
+
+- Documento: `docs/PLAN_DESARROLLO.md` v1.0
+- Avance: `docs/avances/2026-12-09_sprint-5_plan_desarrollo.md`
 
 ---
 

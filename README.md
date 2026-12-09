@@ -4,7 +4,7 @@ Aplicación web para administrar el inventario de los laboratorios y controlar e
 de equipos (laptops, proyectores, cables, herramientas).
 
 **Repositorio:** <https://github.com/jr-0205/labcontrol>
-**Estado:** Sprints 0–4 completados — siguiente: Sprint 5 (plan de actuación).
+**Estado:** Sprints 0–5 completados — siguiente: Sprint 6 (backend, tarea `T-01`).
 
 > Este README se reescribirá en el Sprint 8 con la instalación definitiva, variables de
 > entorno y usuarios de prueba. La versión actual describe el proyecto y cómo se documenta.
@@ -40,6 +40,7 @@ Toda la planeación y la evidencia del proceso vive en `docs/`.
 | [`docs/matriz_actores.md`](docs/matriz_actores.md) | Sprint 2: actores, permisos y gobernanza |
 | [`docs/PROPUESTA_ARQUITECTURA.md`](docs/PROPUESTA_ARQUITECTURA.md) | Sprint 3: alternativas y arquitectura elegida |
 | [`docs/PROPUESTA_STACK.md`](docs/PROPUESTA_STACK.md) | Sprint 4: stack tecnológico y decisiones de implementación |
+| [`docs/PLAN_DESARROLLO.md`](docs/PLAN_DESARROLLO.md) | Sprint 5: modelo BD, endpoints, pantallas y tareas T-01…T-18 |
 | [`docs/GUIA_ENTORNO.md`](docs/GUIA_ENTORNO.md) | Entorno verificado y flujo de trabajo con IA |
 | [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
 | [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |
@@ -63,6 +64,6 @@ labcontrol/
 
 ## Próximos pasos
 
-1. Elaborar y aprobar el plan de actuación en el Sprint 5 (`docs/PLAN_DESARROLLO.md`).
-2. Instalar y verificar PostgreSQL como prerrequisito técnico antes de iniciar código.
-3. Comenzar la construcción del backend en el Sprint 6 (`T-01` en adelante), tarea por tarea.
+1. Instalar y verificar PostgreSQL (nativo en Windows o vía Docker Compose opcional) como parte de `T-01`.
+2. Ejecutar el Sprint 6 (`T-01` a `T-10`) tarea por tarea con pruebas e informe en `docs/informes/`.
+3. Continuar con Sprint 7 (frontend e integración) y Sprint 8 (pruebas E2E, Postman y entrega final).
