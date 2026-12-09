@@ -19,6 +19,8 @@ Verificación realizada el **2026-12-09** en Windows.
 | VS Code | 1.149.1 | ✅ OK | Editor del proyecto |
 | Extensión Cline | 4.1.28 | ⚠️ Instalada, **descartada** | El equipo decidió no usarla |
 | Subagente OpenCode | — | ✅ En uso | Genera documentos y código por tarea |
+| PostgreSQL (`psql`) | — | ❌ Pendiente | No instalado aún (`C:\Program Files\PostgreSQL` ausente); prerrequisito del Sprint 6 |
+| Docker CLI | 29.8.0 | ⚠️ CLI presente, servicio no verificado | Opcional en Sprint 6 solo para levantar PostgreSQL si Docker Desktop está activo |
 
 ### Comprobaciones
 

@@ -208,7 +208,7 @@ Definiciones:
 | RF-07 | Baja lógica de equipos | Administrador | RN-06; RN-11; G-03 |
 | RF-08 | Creación de solicitud | Alumno | RN-01; RN-08; RN-09; RN-17 |
 | RF-09 | Consulta de solicitudes propias | Alumno | RN-02 |
-| RF-10 | Cancelación de solicitud | Alumno | RN-02; RN-07; RN-21; G-02 |
+| RF-10 | Cancelación de solicitud | Alumno | RN-02; RN-07; G-02 |
 | RF-11 | Bandeja del docente | Docente | RN-03; RN-10; G-01 |
 | RF-12 | Autorización o rechazo | Docente | RN-03; RN-07; G-01 |
 | RF-13 | Vencimiento de solicitudes | Sistema; docente (consulta); administrador (parámetro) | RN-10; RN-13; G-05; D-09 |

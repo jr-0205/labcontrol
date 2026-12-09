@@ -25,67 +25,73 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 4) |
-| Opciones | Node.js + Express · NestJS · Spring Boot |
-| Recomendación | Node.js + Express |
-| Justificación | Curva de aprendizaje baja, mismo lenguaje que el frontend, ecosistema maduro para JWT y pruebas. |
-| Consecuencias | La estructura por capas debe imponerse manualmente (Express no la impone). |
-| Evidencia | — (pendiente `PROPUESTA_STACK.md`) |
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Aplicación web con monolito modular por dominio, capas internas, transacciones locales y autorización en dos niveles. Equipo de 1 o 2 estudiantes, 12 semanas, sprints 1 a 5 de documentación y código desde el Sprint 6. |
+| Opciones | (a) Node.js + Express + TypeScript · (b) NestJS · (c) Spring Boot |
+| Decisión | (a) Node.js + Express + TypeScript, con estructura por módulos y capas internas explícitas. |
+| Justificación | Express ofrece la curva más baja y el arranque más rápido para llegar al flujo central; comparte lenguaje con el frontend y tiene ecosistema maduro para sesiones, validación, pruebas y logs. La comparación ponderada dio 4,00 frente a 3,80 de NestJS y 3,20 de Spring Boot. |
+| Consecuencias | La separación por dominio y capas se impone con estructura, reglas de importación y revisión, no con el framework. Hay que construir a mano la autorización de rol, la validación y el manejo de errores, aunque se apoyan en una política y en Zod. NestJS queda como alternativa si el equipo ya lo domina o si los límites se erosionan. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §4 y §14.2; `docs/PROPUESTA_ARQUITECTURA.md` §10.1, §10.4 y §10.6. |
 
 ### D-03 · Base de datos
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 4) |
-| Opciones | PostgreSQL · MySQL |
-| Recomendación | PostgreSQL |
-| Justificación | Integridad referencial sólida, transacciones confiables, buen soporte en Prisma. |
-| Consecuencias | Requiere instancia local o contenedor. |
-| Evidencia | — |
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Se necesita una base relacional única, con transacciones locales, restricciones de integridad y buen soporte del ORM. No hay PostgreSQL ni MySQL instalados; la instalación es un prerrequisito del Sprint 6. |
+| Opciones | (a) PostgreSQL · (b) MySQL |
+| Decisión | (a) PostgreSQL, en su última versión estable al instalar. |
+| Justificación | Ofrece transacciones confiables, tipos ricos y restricciones que ayudan a RN-09 y RN-16: `CHECK`, `UNIQUE`, claves foráneas, índices parciales y restricciones de exclusión. Prisma lo soporta bien y hay opciones de hosting gratuito. La comparación ponderada dio 4,55 frente a 4,35 de MySQL. |
+| Consecuencias | La instalación en Windows es más pesada que MySQL y debe documentarse. Se requiere crear base, usuario y variables de entorno, y probar el health check antes del modelo. Docker Compose para la base queda como opción, no como requisito. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §5 y §14.3; `docs/ANALISIS_PROBLEMA.md` RN-09, RN-16 y RNF-11. |
 
 ### D-04 · ORM
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 4) |
-| Opciones | Prisma · Sequelize · SQL directo |
-| Recomendación | Prisma |
-| Justificación | Migraciones versionadas, tipado y consultas legibles. |
-| Consecuencias | Curva inicial de aprendizaje de su CLI. |
-| Evidencia | — |
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Se necesitan migraciones versionadas, transacciones que abarquen varios repositorios, tipado para TypeScript y pruebas contra PostgreSQL real. |
+| Opciones | (a) Prisma · (b) Sequelize · (c) SQL directo |
+| Decisión | (a) Prisma, con SQL parametrizado aislado en infraestructura para consultas complejas o bloqueos finos. |
+| Justificación | Prisma da esquema único, migraciones versionadas, cliente tipado y transacciones interactivas; reduce el código de CRUD y se integra bien con TypeScript y PostgreSQL. La comparación ponderada dio 4,25 frente a 3,70 de SQL directo y 3,50 de Sequelize. |
+| Consecuencias | Hay una capa de abstracción que puede ocultar SQL; las consultas de reportes o los bloqueos pesimistas pueden requerir SQL nativo. El motor y el cliente generado agregan un paso de construcción y posibles roces con antivirus en Windows. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §6 y §14.4; `docs/PROPUESTA_ARQUITECTURA.md` §10.5. |
 
 ### D-05 · Frontend
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 4) |
-| Opciones | React (Vite) · Vue · JavaScript puro |
-| Recomendación | React con Vite |
-| Justificación | Componentes reutilizables, ruteo y guardas por rol, ecosistema amplio. |
-| Consecuencias | Requiere conocer hooks y manejo de estado. |
-| Evidencia | — |
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Se necesitan pantallas mínimas por rol, rutas con guardas por rol, formularios, consumo de API y una estructura que no se degrade con el tiempo. |
+| Opciones | (a) React + Vite + TypeScript · (b) Vue 3 + Vite · (c) JavaScript puro |
+| Decisión | (a) React + Vite + TypeScript, con React Router, React Hook Form y Zod. |
+| Justificación | Es la opción con más ecosistema y ejemplos; React Router resuelve las guardas por rol; Vite es simple y rápido; React Hook Form y Zod cubren los formularios. La comparación ponderada dio 4,10 frente a 3,95 de Vue y 2,95 de JavaScript puro. |
+| Consecuencias | Se mantiene el estado global al mínimo (autenticación) y no se usa Redux ni renderizado en servidor. Vue es una alternativa válida de bajo riesgo si el equipo lo prefiere; las guardas del cliente no sustituyen la validación del servidor. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §7 y §14.5; `docs/matriz_actores.md` §5 y §7. |
 
 ### D-06 · Seguridad
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 4) |
-| Opciones | JWT + autorización en dos niveles (rol y alcance own/grupo/global) · Sesiones con cookies |
-| Decisión | JWT + política única de autorización que valida rol y alcance del registro en el servidor |
-| Justificación | Además del rol hay que validar propiedad o grupo en cada operación (RNF-01, matriz §7); así las pruebas 401/403/404/409 son verificables. |
-| Consecuencias | El token debe expirar y validarse contra el usuario activo; la interfaz solo oculta opciones. Las transiciones con observación obligatoria (rechazo, anulación, devolución con daño, atraso, revisión, baja) se validan en el dominio. |
-| Evidencia | `docs/matriz_actores.md` §5 y §7.3; `docs/PROPUESTA_ARQUITECTURA.md` §10.6 |
+| Estado | Aceptada (2026-12-09) — reemplaza la decisión preliminar de JWT |
+| Contexto | Aplicación web de un solo origen, un solo despliegue y navegador. RNF-03 exige 8 horas absolutas y 30 minutos de inactividad; RN-14 exige que un usuario desactivado pierda acceso en su siguiente operación. La autorización debe validar rol y alcance en cada operación. |
+| Opciones | (a) Sesiones con cookie HttpOnly y autorización en dos niveles · (b) JWT con autorización en dos niveles |
+| Decisión | (a) Sesiones del lado del servidor con cookie `HttpOnly`, almacén en PostgreSQL y política única de autorización por rol y alcance (`own`/`grupo`/`global`). |
+| Justificación | Las sesiones revocan de inmediato, aplican expiración absoluta e inactividad sin piezas adicionales, validan al usuario activo en cada petición y evitan almacenar tokens en el navegador. JWT solo gana en statelessness, innecesaria en un solo origen y un solo despliegue. La comparación ponderada dio 4,55 frente a 3,40. |
+| Consecuencias | Se debe proteger CSRF con `SameSite=Lax` y un token CSRF, mantener una tabla de sesiones y limpiar las expiradas; la cookie debe ser `HttpOnly`, `Secure` en producción y `SameSite=Lax`. Las transiciones con observación obligatoria se validan en el dominio. Si una autoridad académica exigiera JWT, se aplica el modo de respaldo de `PROPUESTA_STACK.md` §8.8. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §8 y §14.6; `docs/matriz_actores.md` §5 y §7.3; `docs/PROPUESTA_ARQUITECTURA.md` §10.6 y §10.7. |
 
 ### D-07 · Infraestructura
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 4) |
-| Opciones | Local + docker-compose para BD · Todo en Docker · Kubernetes |
-| Recomendación | Local + docker-compose para la base de datos (Docker opcional) |
-| Justificación | Reduce fricción en equipos con poca RAM. Kubernetes no se justifica. |
-| Consecuencias | El despliegue debe documentarse en el README. |
-| Evidencia | — |
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Windows 11, Node.js y npm verificados; PostgreSQL no instalado aún; Docker presente en CLI pero no verificado como servicio. Un solo despliegue, una sola base, sin personal de operaciones. RNF-09 pide instalar y ejecutar en 30 minutos; RNF-10 pide funcionar en Windows con Chrome o Edge. |
+| Opciones | (a) Local + Docker Compose solo para la base · (b) Todo en Docker · (c) Kubernetes |
+| Decisión | (a) Aplicación local con Node.js y PostgreSQL nativo; Docker Compose opcional solo para la base. Kubernetes rechazado. |
+| Justificación | Es la vía de menor fricción y no depende de contenedores para la aplicación. Docker Compose para la base es útil si está disponible, pero no es requisito. Kubernetes agrega complejidad operativa incompatible con RNF-09 y RNF-10. La comparación ponderada dio 4,75 frente a 3,55 de todo Docker y 1,80 de Kubernetes. |
+| Consecuencias | La instalación y verificación de PostgreSQL es prerrequisito del Sprint 6. La aplicación se ejecuta con Node.js y la demo principal es local; no hay alta disponibilidad y se mitiga con respaldo y recuperación. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §11 y §14.7; `docs/GUIA_ENTORNO.md` §1; `docs/PROPUESTA_ARQUITECTURA.md` §10.10. |
 
 ### D-08 · Alcance de la versión 1
 
@@ -132,6 +138,54 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 | Justificación | Distingue autenticación de autorización y permite probar RNF-01 sin ambigüedad |
 | Consecuencias | Un usuario autenticado puede inferir que un registro existe si no tiene permiso; se acepta por ser un sistema interno |
 | Evidencia | `docs/matriz_actores.md` §5 y §7.3 |
+
+### D-12 · Lenguaje
+
+| Campo | Contenido |
+|---|---|
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Backend y frontend pueden usar JavaScript o TypeScript. El proyecto tiene ocho módulos, 21 reglas, Prisma y Zod. |
+| Opciones | (a) TypeScript en backend y frontend · (b) JavaScript con JSDoc · (c) JavaScript sin tipos |
+| Decisión | (a) TypeScript en backend y frontend, en modo estricto y sin `any` en los límites. |
+| Justificación | Hace visibles los contratos, se integra con Prisma y Zod y reduce errores de refactorización (4,25 frente a 4,20 de JavaScript). |
+| Consecuencias | Se limita a tipos básicos e inferencia sin genéricos avanzados ni decoradores; si el primer módulo se bloquea al inicio del Sprint 6, JavaScript con JSDoc y Zod es el respaldo documentado. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §9.1 y §14.8 |
+
+### D-13 · Validación de entrada y contratos
+
+| Campo | Contenido |
+|---|---|
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Se necesita validar cuerpos, rutas, consultas y variables de entorno con mensajes claros y tipos coherentes con TypeScript. |
+| Opciones | (a) Zod · (b) Joi · (c) class-validator |
+| Decisión | (a) Zod en transporte, configuración y `shared/contracts`; las reglas de negocio siguen en el dominio y las restricciones en la base. |
+| Justificación | Zod infiere tipos, funciona en backend y frontend sin decoradores y evita deriva de contratos (4,50 frente a 4,00 de Joi y 3,60 de class-validator). |
+| Consecuencias | No se comparten modelos de Prisma con el frontend; los DTO se derivan de Zod. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §9.2, §9.3 y §14.9 |
+
+### D-14 · Estrategia de pruebas
+
+| Campo | Contenido |
+|---|---|
+| Estado | Aceptada (2026-12-09) |
+| Contexto | RNF-08 exige cobertura trazable de RN-01…RN-21, transacciones, permisos 401/403/404/409/422 y flujo completo. |
+| Opciones | (a) Vitest + Supertest + React Testing Library + Playwright · (b) Jest + Supertest + RTL + Playwright · (c) solo pruebas manuales |
+| Decisión | (a) Vitest + Supertest + React Testing Library + Playwright, usando PostgreSQL real en la suite de integración. |
+| Justificación | Vitest comparte configuración con Vite, ejecuta TypeScript sin fricción y permite un único ejecutor para backend y frontend; Supertest conserva cookies de sesión. |
+| Consecuencias | Requiere una base de pruebas dedicada y un sembrador determinista; Playwright se reserva para el flujo crítico y la demostración. |
+| Evidencia | `docs/PROPUESTA_STACK.md` §10 y §14.10; `docs/PROPUESTA_ARQUITECTURA.md` §10.9 |
+
+### D-15 · Hash de contraseñas
+
+| Campo | Contenido |
+|---|---|
+| Estado | Aceptada (2026-12-09) |
+| Contexto | RNF-02 exige almacenamiento con hash y sal; el entorno es Windows sin personal de operaciones. |
+| Opciones | (a) argon2id · (b) bcrypt (costo 12) |
+| Decisión | (a) argon2id con parámetros conservadores, y bcrypt costo 12 como respaldo documentado si los binarios nativos fallan en Windows. |
+| Justificación | argon2id ofrece resistencia a memoria y hardware especializado frente al límite de 72 bytes de bcrypt. |
+| Consecuencias | Debe verificarse la instalación nativa en Windows al iniciar el Sprint 6 (`T-01`/`T-03`). |
+| Evidencia | `docs/PROPUESTA_STACK.md` §8.6 y §14.11; `docs/ANALISIS_PROBLEMA.md` RNF-02 |
 
 ---
 

@@ -23,6 +23,7 @@ con un subagente de OpenCode. La evidencia se conserva igual; solo cambia la her
 | IC-001 | 2026-12-09 | 1 | Análisis del problema | Subagente OpenCode | Ver entrada |
 | IC-002 | 2026-12-09 | 2 | Matriz de actores y permisos | Subagente OpenCode | Ver entrada |
 | IC-003 | 2026-12-09 | 3 | Propuesta de arquitectura | Subagente OpenCode | Ver entrada |
+| IC-004 | 2026-12-09 | 4 | Propuesta de stack tecnológico | Subagente OpenCode / Antigravity | Ver entrada |
 
 ---
 
@@ -200,6 +201,62 @@ docs/PROPUESTA_ARQUITECTURA.md.
 - Documento: `docs/PROPUESTA_ARQUITECTURA.md` v1.1
 - Avance: `docs/avances/2026-12-09_sprint-3_arquitectura.md`
 - Commit: `1b294a5`
+
+---
+
+## IC-004 · Propuesta de stack tecnológico
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 2026-12-09 |
+| Sprint / tarea | Sprint 4 |
+| Herramienta | Subagente de OpenCode (borrador v1.0) + Antigravity (revisión, cierre y conciliación v1.1) |
+| Archivo generado | `docs/PROPUESTA_STACK.md` |
+
+**Prompt enviado**
+
+```text
+Con base en la arquitectura aprobada (D-01: monolito modular por dominio con capas internas),
+propón un stack completo para LabControl (backend, base de datos, ORM, frontend, seguridad,
+lenguaje/validación, pruebas e infraestructura), comparando alternativas con pesos que sumen 100 %,
+evaluando riesgos en Windows 11, tabla final, integración y decisiones listas para DECISIONES.md.
+Sin código hasta aprobar el stack. Guarda en docs/PROPUESTA_STACK.md.
+```
+
+**Resumen de la respuesta**
+
+- Documento de 16 secciones (v1.0) ampliado a 17 con el registro de revisión (v1.1).
+- Evaluó y ponderó 8 dimensiones: Backend (Express 4,00 vs NestJS 3,80 vs Spring Boot 3,20), Base de datos (PostgreSQL 4,55 vs MySQL 4,35), ORM (Prisma 4,25 vs SQL directo 3,70 vs Sequelize 3,50), Frontend (React+Vite 4,10 vs Vue 3,95 vs JS puro 2,95), Seguridad (Sesiones `HttpOnly` 4,55 vs JWT 3,40), Lenguaje (TypeScript 4,25 vs JS 4,20), Validación (Zod 4,50 vs Joi 4,00 vs class-validator 3,60) e Infraestructura (Local + Docker BD opcional 4,75 vs Todo Docker 3,55 vs Kubernetes 1,80).
+- Refutó la decisión preliminar de JWT en D-06 por los requisitos de revocación inmediata (RN-14) y caducidad por inactividad (RNF-03) en una aplicación de un solo origen.
+- Detectó 8 inconsistencias en los documentos anteriores (§16.3).
+
+**Evaluación propia**
+
+| Aspecto | Valoración | Comentario |
+|---|---|---|
+| ¿Responde al pedido? | Sí | Cubre todas las capas, riesgos, integración y ADR |
+| ¿Puntuación coherente? | Sí | Pesos 100 % y totales aritméticos verificados |
+| ¿Justifica rechazar JWT y K8s? | Sí | Argumentado con RNF-03, RN-14, RNF-09 y RNF-10 |
+| ¿Refleja el entorno real? | Parcial → Corregido | Se verificó además que `docker.exe` existe en el equipo y `C:\Program Files\PostgreSQL` sigue ausente |
+| ¿Detecta contradicciones? | Sí | 8 hallazgos en `PLAN_PROYECTO.md`, `matriz_actores.md`, `DECISIONES.md` y `PROPUESTA_ARQUITECTURA.md` |
+
+**Correcciones y conciliaciones aplicadas al cerrar**
+
+1. Aprobación formal del documento (v1.1) y agregado del registro de revisión (§17).
+2. Cierre de `D-02`…`D-07` y creación de `D-12`…`D-15` en `docs/DECISIONES.md` (actualizando `D-06` a sesiones con cookie `HttpOnly`).
+3. Conciliación en `docs/PLAN_PROYECTO.md`: `Sesion` en modelo preliminar, `T-03` con sesión/CSRF, pantallas de historial y parámetros en Sprint 7, cobertura `RN-01`…`RN-21` y `401/403/404/409/422` en Sprint 8, y separación de ORM por backend en el prompt de Sprint 4.
+4. Eliminación de la referencia errónea a `RN-21` en `RF-10` dentro de `docs/matriz_actores.md` §9.
+5. Actualización de estado de hallazgos resueltos en `docs/PROPUESTA_ARQUITECTURA.md` §14.3 y registro de `PostgreSQL` pendiente / `docker.exe` presente en `docs/GUIA_ENTORNO.md`.
+
+**Decisión del equipo**
+
+- Aceptado y cerrado. El stack queda aprobado para diseñar el plan de desarrollo en el Sprint 5.
+
+**Evidencia**
+
+- Documento: `docs/PROPUESTA_STACK.md` v1.1
+- Avance: `docs/avances/2026-12-09_sprint-4_stack.md`
+- Decisiones: `docs/DECISIONES.md` D-02…D-07, D-12…D-15
 
 ---
 

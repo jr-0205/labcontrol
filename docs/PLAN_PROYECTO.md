@@ -1,8 +1,8 @@
 # LabControl — Plan del proyecto
 
-> **Versión:** 0.2
+> **Versión:** 0.3
 > **Fecha:** 2026-12-09
-> **Estado:** Sprints 0–3 completados — siguiente: Sprint 4 (stack)
+> **Estado:** Sprints 0–4 completados — siguiente: Sprint 5 (plan de actuación)
 > **Referencia:** PDF de la asignatura (8 fases) + decisiones del equipo
 
 ---
@@ -63,16 +63,17 @@ justificada (no elegida "porque sí") y respaldada por las interacciones con la 
 
 Estas decisiones están **abiertas** hasta que se cierren en `docs/DECISIONES.md`.
 
-| ID | Tema | Recomendación inicial | Se cierra en |
+| ID | Tema | Decisión aprobada | Estado |
 |---|---|---|---|
-| D-01 | Arquitectura | Monolito modular por dominio, con capas internas (aceptada) | Cerrada |
-| D-02 | Backend | Node.js + Express | Sprint 4 |
-| D-03 | Base de datos | PostgreSQL (MySQL es alternativa válida) | Sprint 4 |
-| D-04 | ORM | Prisma | Sprint 4 |
-| D-05 | Frontend | React (Vite) | Sprint 4 |
-| D-06 | Seguridad | JWT + control de roles en middleware | Sprint 4 |
-| D-07 | Infraestructura | Docker opcional (docker-compose con BD) | Sprint 4 |
-| D-08 | Alcance | Sin correo, sin QR, sin app móvil en v1 | Sprint 1 |
+| D-01 | Arquitectura | Monolito modular por dominio, con capas internas | Cerrada (Sprint 3) |
+| D-02 | Backend | Node.js + Express + TypeScript | Cerrada (Sprint 4) |
+| D-03 | Base de datos | PostgreSQL | Cerrada (Sprint 4) |
+| D-04 | ORM | Prisma (con SQL parametrizado en infraestructura si aplica) | Cerrada (Sprint 4) |
+| D-05 | Frontend | React + Vite + TypeScript (React Router, React Hook Form + Zod) | Cerrada (Sprint 4) |
+| D-06 | Seguridad | Sesiones con cookie `HttpOnly` en PostgreSQL + autorización en dos niveles (reemplaza JWT preliminar) | Cerrada (Sprint 4) |
+| D-07 | Infraestructura | Local + Docker Compose opcional solo para la BD (Kubernetes rechazado) | Cerrada (Sprint 4) |
+| D-08 | Alcance | Sin correo, sin QR, sin app móvil en v1 | Cerrada (Sprint 1) |
+| D-12…D-15 | Lenguaje, validación, pruebas y hash | TypeScript estricto, Zod, Vitest + Supertest + RTL + Playwright, `argon2id` (respaldo `bcrypt` 12) | Cerradas (Sprint 4) |
 
 > Las recomendaciones son un punto de partida para **evaluar** lo que proponga la IA,
 > no una decisión tomada. Cada una se justifica por escrito antes de aceptarla.
@@ -201,6 +202,7 @@ Entidades mínimas (se confirman en el Sprint 5 y se implementan en T-02):
 | Entidad | Campos clave |
 |---|---|
 | `Usuario` | id, nombre, email, password_hash, rol, activo |
+| `Sesion` | id, usuario_id, csrf_token, creado_en, ultima_actividad, expira_en |
 | `Grupo` | id, nombre, docente_id |
 | `Matricula` | grupo_id, alumno_id (relación N:M alumno-grupo) |
 | `Categoria` | id, nombre, descripción |
@@ -330,9 +332,9 @@ Cerrar D-02…D-07 en `DECISIONES.md`.
 
 | ID | Tarea | Verificación manual |
 |---|---|---|
-| T-01 | Configuración del proyecto, `.env`, scripts | El servidor arranca; `.env` fuera de Git |
+| T-01 | Configuración del proyecto, `.env`, verificación de PostgreSQL y scripts | El servidor arranca y conecta a PostgreSQL; `.env` fuera de Git |
 | T-02 | Modelo de datos y migraciones | Tablas creadas desde cero; migraciones reproducibles |
-| T-03 | Auth, usuarios y roles (JWT) | Login OK; alumno recibe 403 en rutas de admin |
+| T-03 | Auth, sesión (`HttpOnly` + CSRF), usuarios y roles | Login/logout OK; expiración e inactivo → 401; alumno recibe 403 en rutas de admin |
 | T-04 | Inventario: categorías y equipos (CRUD) | No se elimina equipo con préstamo activo |
 | T-05 | Consulta de disponibilidad | Solo aparecen equipos `DISPONIBLE` |
 | T-06 | Solicitudes (alumno) | No se pide equipo no disponible; RN-08/RN-09 |
@@ -347,7 +349,7 @@ probar en Postman, commit descriptivo y **esperar autorización** antes de la si
 ### 5.9 Sprint 7 — Frontend e integración
 
 **Pantallas mínimas:** login, catálogo con disponibilidad, solicitud de préstamo,
-bandeja del docente, panel del encargado (entrega/devolución/daño), panel de administrador.
+bandeja del docente, panel del encargado (entrega/devolución/daño), historial por alcance y panel de administrador (usuarios, grupos, inventario y parámetros).
 
 **Tareas sugeridas:**
 
@@ -369,12 +371,12 @@ Mostrar únicamente las opciones permitidas para el rol autenticado.
 - Frontend y backend por separado.
 - Comunicación entre ambos.
 - Persistencia correcta de datos.
-- Flujo crítico completo: solicitar → autorizar → entregar → devolver → devolver dañado.
-- Reglas RN-01…RN-10.
-- Permisos por rol (401/403).
+- Flujo crítico completo: solicitar → autorizar → entregar → devolver → devolver dañado → revisar.
+- Reglas RN-01…RN-21.
+- Permisos por rol y alcance (401/403/404/409/422).
 - Ausencia de errores críticos.
 
-**Entregables:** colección Postman, pruebas automatizadas (Jest/Supertest) de los flujos
+**Entregables:** colección Postman/Bruno, pruebas automatizadas (Vitest/Supertest + Playwright) de los flujos
 críticos, reporte de resultados y fallos, `README.md` final.
 
 **No corregir nada sin aprobación:** primero se reporta, luego se decide.
@@ -429,7 +431,7 @@ No generes código. Guarda la propuesta en docs/PROPUESTA_ARQUITECTURA.md.
 
 ```text
 Con base en la arquitectura aprobada, propón un stack completo para LabControl.
-Evalúa: backend (Node.js con Express o NestJS, o Spring Boot), persistencia (MySQL o PostgreSQL), ORM (Prisma o Spring Data JPA), frontend (React, Vue o JavaScript puro), seguridad (JWT y control de roles) e infraestructura (Docker y, solo si se justifica, Kubernetes).
+Evalúa: backend (Node.js con Express o NestJS, o Spring Boot), persistencia (MySQL o PostgreSQL), ORM (para Node: Prisma, Sequelize o SQL directo; para Spring Boot: Spring Data JPA), frontend (React, Vue o JavaScript puro), seguridad (sesiones con cookie HttpOnly o JWT, y control de roles/alcance) e infraestructura (Docker y, solo si se justifica, Kubernetes).
 Para cada tecnología explica función, ventajas, desventajas y justificación.
 Presenta la propuesta final en una tabla y explica cómo se integran las tecnologías.
 Considera que somos estudiantes con tiempo limitado y que la prioridad es entregar una aplicación funcional.
