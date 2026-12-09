@@ -71,7 +71,7 @@ con un subagente de OpenCode. La evidencia se conserva igual; solo cambia la her
 
 - Documento: `docs/ANALISIS_PROBLEMA.md` v1.1
 - Prompt completo: `docs/avances/2026-12-09_sprint-1_analisis.md` §4
-- Commit: `2d83373`
+- Commit: `c252bd9`
 
 ---
 

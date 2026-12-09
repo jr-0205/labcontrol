@@ -122,7 +122,7 @@ Crea el archivo `C:\Users\CARLOS_JR\Desktop\PROYECTO\docs\ANALISIS_PROBLEMA.md` 
 - Documento: `docs/ANALISIS_PROBLEMA.md` v1.1
 - Interacción registrada: `docs/interacciones_ia.md` IC-001
 - Herramienta: subagente `general` de OpenCode
-- Commit: `2d83373`
+- Commit: `c252bd9`
 
 ## 8. Pendientes
 
