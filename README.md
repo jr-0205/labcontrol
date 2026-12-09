@@ -1,0 +1,62 @@
+# LabControl
+
+Aplicación web para administrar el inventario de los laboratorios y controlar el préstamo
+de equipos (laptops, proyectores, cables, herramientas).
+
+**Estado:** Sprint 0 — planificación y estructura documental.
+
+> Este README se reescribirá en el Sprint 8 con la instalación definitiva, variables de
+> entorno y usuarios de prueba. La versión actual describe el proyecto y cómo se documenta.
+
+## Problema
+
+El préstamo de equipos se controla de forma informal (papel, Excel, mensajes). No se sabe
+con certeza qué hay disponible, quién tiene cada equipo, quién autorizó el préstamo, cuándo
+vence la devolución ni quién devolvió un equipo dañado.
+
+## Flujo central
+
+`Solicitud (alumno) → Autorización (docente) → Entrega (encargado) → Devolución (encargado) → Equipo disponible o dañado`
+
+## Actores
+
+- **Alumno:** solicita préstamos y consulta sus solicitudes.
+- **Docente:** autoriza o rechaza las solicitudes de sus alumnos.
+- **Encargado de laboratorio:** entrega y recibe equipos, registra daños.
+- **Administrador:** gestiona inventario, usuarios y configuración.
+
+## Documentación
+
+Toda la planeación y la evidencia del proceso vive en `docs/`.
+
+| Documento | Contenido |
+|---|---|
+| [`docs/PLAN_PROYECTO.md`](docs/PLAN_PROYECTO.md) | Plan maestro: sprints, reglas, prompts, checklist |
+| [`docs/BITACORA.md`](docs/BITACORA.md) | Índice de avances e informes |
+| [`docs/DECISIONES.md`](docs/DECISIONES.md) | Registro de decisiones técnicas y de gobernanza |
+| [`docs/interacciones_cline.md`](docs/interacciones_cline.md) | Evidencia de prompts y respuestas de Cline |
+| [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
+| [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |
+
+## Estructura prevista
+
+```text
+labcontrol/
+├── docs/         # planeación y evidencias
+├── backend/      # API (desde Sprint 6)
+└── frontend/     # interfaz (desde Sprint 7)
+```
+
+## Reglas del equipo
+
+1. Los sprints 1–5 son solo documentación, sin código.
+2. Ninguna decisión técnica se toma sin justificarla en `docs/DECISIONES.md`.
+3. `.env` y credenciales **nunca** se suben al repositorio.
+4. Cada tarea termina con prueba, informe y commit antes de autorizar la siguiente.
+5. Toda conversación con Cline se registra el mismo día.
+
+## Próximos pasos
+
+1. Revisar y aprobar `docs/PLAN_PROYECTO.md`.
+2. Crear el repositorio en GitHub y subir el commit inicial.
+3. Ejecutar el Sprint 1 (análisis del problema).
