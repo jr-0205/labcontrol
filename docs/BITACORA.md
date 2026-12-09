@@ -12,7 +12,9 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | Fecha | Sprint | Avance | Archivo | Estado |
 |---|---|---|---|---|
 | 2026-12-09 | 0 | Estructura documental y plan maestro creados | `docs/PLAN_PROYECTO.md` | Hecho |
-| — | 0 | Repositorio en GitHub + primer commit | — | Pendiente |
+| 2026-12-09 | 0 | Repositorio en GitHub + primer commit | [github.com/jr-0205/labcontrol](https://github.com/jr-0205/labcontrol) | Hecho |
+| 2026-12-09 | 0 | Entorno verificado y Cline instalado | `docs/GUIA_ENTORNO.md` | Hecho |
+| — | 0 | Configurar modelo de Cline y probarlo | `docs/GUIA_ENTORNO.md` §2 | Pendiente |
 | — | 1 | Análisis del problema | `docs/ANALISIS_PROBLEMA.md` | Pendiente |
 | — | 2 | Matriz de actores y permisos | `docs/matriz_actores.md` | Pendiente |
 | — | 3 | Propuesta de arquitectura | `docs/PROPUESTA_ARQUITECTURA.md` | Pendiente |
@@ -38,7 +40,7 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 
 | Fecha | Duración | Integrantes | Qué se hizo | Próximo paso |
 |---|---|---|---|---|
-| 2026-12-09 | — | — | Planificación inicial y estructura de `docs/` | Revisar plan y arrancar Sprint 1 |
+| 2026-12-09 | — | — | Planificación, estructura de `docs/`, repo en GitHub y Cline instalado | Configurar modelo de Cline y lanzar Sprint 1 |
 
 ---
 

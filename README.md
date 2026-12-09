@@ -3,7 +3,8 @@
 Aplicación web para administrar el inventario de los laboratorios y controlar el préstamo
 de equipos (laptops, proyectores, cables, herramientas).
 
-**Estado:** Sprint 0 — planificación y estructura documental.
+**Repositorio:** <https://github.com/jr-0205/labcontrol>
+**Estado:** Sprint 0 completado — siguiente: Sprint 1 (análisis del problema).
 
 > Este README se reescribirá en el Sprint 8 con la instalación definitiva, variables de
 > entorno y usuarios de prueba. La versión actual describe el proyecto y cómo se documenta.
@@ -35,6 +36,7 @@ Toda la planeación y la evidencia del proceso vive en `docs/`.
 | [`docs/BITACORA.md`](docs/BITACORA.md) | Índice de avances e informes |
 | [`docs/DECISIONES.md`](docs/DECISIONES.md) | Registro de decisiones técnicas y de gobernanza |
 | [`docs/interacciones_cline.md`](docs/interacciones_cline.md) | Evidencia de prompts y respuestas de Cline |
+| [`docs/GUIA_ENTORNO.md`](docs/GUIA_ENTORNO.md) | Entorno verificado y configuración de Cline |
 | [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
 | [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |
 
