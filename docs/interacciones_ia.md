@@ -140,7 +140,7 @@ pendientes. Cada permiso debía ser verificable. Solo podía crear ese archivo.
 
 - Documento: `docs/matriz_actores.md` v1.1
 - Avance: `docs/avances/2026-12-09_sprint-2_actores.md`
-- Commit: pendiente
+- Commit: `8bd752a`
 
 ---
 

@@ -99,7 +99,7 @@ Reglas: no inventar alcance; no contradecir RN-01…RN-16; cada permiso debe ser
 - Documento: `docs/matriz_actores.md` v1.1
 - Interacción: `docs/interacciones_ia.md` IC-002
 - Decisiones: `docs/DECISIONES.md` (G-01…G-11, D-10, D-11)
-- Commit: pendiente
+- Commit: `8bd752a`
 
 ## 8. Pendientes
 
