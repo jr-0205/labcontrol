@@ -4,7 +4,7 @@ Aplicación web para administrar el inventario de los laboratorios y controlar e
 de equipos (laptops, proyectores, cables, herramientas).
 
 **Repositorio:** <https://github.com/jr-0205/labcontrol>
-**Estado:** Sprints 0–5 completados y Sprint 6 en curso (`T-01` y `T-02` hechos) — siguiente: `T-03`.
+**Estado:** Sprints 0–6 completados: **backend completo (`T-01`…`T-10`)** — siguiente: Sprint 7 (`T-11`, frontend).
 
 > Este README se reescribirá en el Sprint 8 con la instalación definitiva, variables de
 > entorno y usuarios de prueba. La versión actual describe el proyecto y cómo se documenta.
@@ -45,9 +45,9 @@ Toda la planeación y la evidencia del proceso vive en `docs/`.
 | [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
 | [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |
 
-## Cómo ejecutar (estado actual: Sprint 6 · T-02)
+## Cómo ejecutar (estado actual: Sprint 6 completo · backend)
 
-> Por ahora solo existen backend y base de datos. Todavía no hay login ni interfaz: llegan en `T-03` y `T-11`.
+> El backend (API REST con sesiones `HttpOnly` + CSRF) está completo. La interfaz web llega en el Sprint 7 (`T-11`…`T-16`).
 
 **Requisitos:** Node.js 24, npm 11 y PostgreSQL 16 en `localhost:5432` con los roles `labcontrol_migrator` / `labcontrol_app` y las bases `labcontrol_dev` / `labcontrol_test` (ver `scripts/postgres/setup-native.sql`).
 
@@ -90,21 +90,53 @@ npm run build
 | Alumno | `alumno@labcontrol.edu` |
 | Alumna | `alumna@labcontrol.edu` |
 
-> Las contraseñas son marcadores hasta `T-03`; todavía no se puede iniciar sesión.
+> Contraseña de todos los usuarios de ejemplo: **`Labcontrol123!`** (hash `argon2id`).
 
-**Endpoints disponibles hoy**
+**Endpoints disponibles (backend completo)**
 
-| Método | Ruta | Descripción |
+| Método | Ruta | Roles |
 |---|---|---|
-| GET | `/api/health` | Estado del proceso y de PostgreSQL (`200` / `503`) |
+| GET | `/api/health` | público |
+| POST | `/api/auth/login` | público (rate limit) |
+| GET | `/api/auth/me` | autenticado |
+| POST | `/api/auth/logout` | autenticado + CSRF |
+| PATCH | `/api/auth/password` | autenticado + CSRF |
+| GET/POST | `/api/users` | ADMIN |
+| PATCH | `/api/users/:id` | ADMIN |
+| GET/POST | `/api/groups` | ADMIN (listar también DOCENTE) |
+| PUT | `/api/groups/:id/students` | ADMIN |
+| GET/POST | `/api/categories` | listar: todos · crear: ADMIN |
+| PATCH | `/api/categories/:id` | ADMIN |
+| GET/POST | `/api/equipment` | listar: todos · crear: ADMIN |
+| GET/PATCH | `/api/equipment/:id` | ADMIN |
+| POST | `/api/equipment/:id/decommission` | ADMIN |
+| POST | `/api/equipment/:id/review` | ENCARGADO, ADMIN |
+| GET | `/api/parameters`, `/api/parameters/limits` | ADMIN / autenticado |
+| PATCH | `/api/parameters/:clave` | ADMIN |
+| GET/POST | `/api/requests` | según rol y alcance |
+| GET | `/api/requests/:id` | según rol y alcance |
+| POST | `/api/requests/:id/{cancel,authorize,reject,annul,reassign}` | ALUMNO / DOCENTE / ADMIN |
+| GET | `/api/loans` | ENCARGADO, ADMIN |
+| POST | `/api/loans/deliver`, `/api/loans/:id/return` | ENCARGADO |
+| GET/POST | `/api/incidents` | autenticado |
+| POST | `/api/incidents/:id/validate` | ENCARGADO |
+| GET | `/api/history` | autenticado (alcance por rol) |
+| POST | `/api/history/:id/correction` | ADMIN |
+| GET | `/api/reports/summary` | ENCARGADO, ADMIN |
 
-## Estructura prevista
+Las mutaciones requieren la cabecera `X-CSRF-Token` con el valor devuelto por `login` o `me`.
+
+## Estructura del monorepo
 
 ```text
 labcontrol/
-├── docs/         # planeación y evidencias
-├── backend/      # API (desde Sprint 6)
-└── frontend/     # interfaz (desde Sprint 7)
+├── docs/              # planeación y evidencias
+├── shared/contracts/  # contratos compartidos (roles, errores, DTO Zod)
+├── backend/           # API Express + Prisma (Sprint 6 completo)
+│   ├── prisma/        # esquema, migraciones y sembradores
+│   ├── src/           # shared/ y modules/ por dominio
+│   └── tests/         # unitarias e integración
+└── frontend/          # React + Vite + TypeScript (Sprint 7, T-11…T-16)
 ```
 
 ## Reglas del equipo
@@ -117,6 +149,6 @@ labcontrol/
 
 ## Próximos pasos
 
-1. Ejecutar `T-03` (auth con `argon2id`, sesiones `HttpOnly` + CSRF, usuarios y grupos) y continuar `T-04`…`T-10`.
-2. Completar el Sprint 7 (frontend e integración) y el Sprint 8 (pruebas E2E, Postman y entrega final).
+1. Completar el Sprint 7: frontend React + Vite (`T-11` login/guardas, `T-12` catálogo y solicitudes, `T-13` bandeja docente, `T-14` panel encargado, `T-15` panel admin/historial, `T-16` integración mismo-origen).
+2. Sprint 8: pruebas E2E, colección Postman/Bruno, respaldo/restauración y README final (`T-17`, `T-18`).
 3. Mantener la base de datos con `npm run db:migrate` (dev) y `npm run db:migrate:test` (pruebas); sembrar con `npm run db:seed:demo`.

@@ -26,14 +26,14 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 |---|---|---|---|---|
 | 2026-12-09 | T-01 | Configuración y verificación PostgreSQL | `docs/informes/INFORME_T-01.md` | Hecho |
 | 2026-12-09 | T-02 | Base de datos y migraciones | `docs/informes/INFORME_T-02.md` | Hecho |
-| — | T-03 | Auth (sesiones/CSRF), usuarios y grupos | `docs/informes/INFORME_T-03.md` | Pendiente |
-| — | T-04 | Inventario y puerto de historial | `docs/informes/INFORME_T-04.md` | Pendiente |
-| — | T-05 | Disponibilidad y parámetros | `docs/informes/INFORME_T-05.md` | Pendiente |
-| — | T-06 | Solicitudes (alumno) | `docs/informes/INFORME_T-06.md` | Pendiente |
-| — | T-07 | Autorización, reasignación, anulación y caducidad | `docs/informes/INFORME_T-07.md` | Pendiente |
-| — | T-08 | Entregas atómicas y concurrencia | `docs/informes/INFORME_T-08.md` | Pendiente |
-| — | T-09 | Devoluciones, daños, revisión e incidencias | `docs/informes/INFORME_T-09.md` | Pendiente |
-| — | T-10 | Historial, reportes y matriz 28 operaciones | `docs/informes/INFORME_T-10.md` | Pendiente |
+| — | T-03 | Auth (sesiones/CSRF), usuarios y grupos | `docs/informes/INFORME_T-03.md` | Hecho |
+| — | T-04 | Inventario y puerto de historial | `docs/informes/INFORME_T-04.md` | Hecho |
+| — | T-05 | Disponibilidad y parámetros | `docs/informes/INFORME_T-05.md` | Hecho |
+| — | T-06 | Solicitudes (alumno) | `docs/informes/INFORME_T-06.md` | Hecho |
+| — | T-07 | Autorización, reasignación, anulación y caducidad | `docs/informes/INFORME_T-07.md` | Hecho |
+| — | T-08 | Entregas atómicas y concurrencia | `docs/informes/INFORME_T-08.md` | Hecho |
+| — | T-09 | Devoluciones, daños, revisión e incidencias | `docs/informes/INFORME_T-09.md` | Hecho |
+| — | T-10 | Historial, reportes y matriz 28 operaciones | `docs/informes/INFORME_T-10.md` | Hecho |
 | — | T-11 | Frontend base, login y guardas por rol | `docs/informes/INFORME_T-11.md` | Pendiente |
 | — | T-12 | Catálogo, solicitudes del alumno e incidencias | `docs/informes/INFORME_T-12.md` | Pendiente |
 | — | T-13 | Bandeja del docente | `docs/informes/INFORME_T-13.md` | Pendiente |
@@ -55,6 +55,9 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | 2026-12-09 | — | — | Sprint 5: plan de desarrollo cerrado (`PLAN_DESARROLLO.md`: modelo BD, 37 endpoints, pantallas, matriz RN-01…RN-21 y tareas T-01…T-18) | Iniciar Sprint 6 con T-01 tras autorización |
 | 2026-12-09 | — | — | Sprint 6 (`T-01`): monorepo configurado, PostgreSQL 16.16 instalado y `/api/health` verificado en vivo | Ejecutar `T-02` (modelo Prisma y migraciones) tras autorización |
 | 2026-12-09 | — | — | Sprint 6 (`T-02`): esquema Prisma (13 modelos), migración con `CHECK` e índice `uq_equipo_prestamo_activo`, permisos append-only, `UnitOfWork`, sembradores idempotentes y 14/14 pruebas en verde | Ejecutar `T-03` (auth, sesiones/CSRF, usuarios y grupos) tras autorización |
+| 2026-12-09 | - | - | Sprint 6 (`T-03`-`T-05`): sesiones `HttpOnly` + CSRF, `argon2id`, usuarios/grupos, matriz de autorización, inventario y parámetros | Ejecutar `T-06` (solicitudes del alumno) |
+| 2026-12-09 | - | - | Sprint 6 (`T-06`-`T-07`): solicitudes, decisión docente, anulación, reasignación y caducidad por horas hábiles | Ejecutar `T-08` (entregas atómicas) |
+| 2026-12-09 | - | - | Sprint 6 (`T-08`-`T-10`): entregas atómicas, devoluciones/daños, revisión, incidencias, historial, reportes y matriz de 28 operaciones; 24/24 pruebas en verde | Iniciar Sprint 7 (`T-11`, frontend) tras autorización |
 
 ---
 

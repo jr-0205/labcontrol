@@ -397,3 +397,51 @@ respeta las decisiones D-01…D-16 y no avances a T-03 sin autorización.
 **Evidencia**
 - ...
 ```
+
+## IC-007 — Backend completo T-03 a T-10
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 2026-12-09 |
+| Sprint / tarea | Sprint 6 — `T-03` a `T-10` |
+| Herramienta | OpenCode |
+| Archivo generado | Contratos compartidos, `backend/src/shared/**`, `backend/src/modules/**`, `backend/tests/integration/api.test.ts` y documentación |
+
+**Prompt enviado**
+
+```text
+Termina ya todo el back (T-03 a T-10) para poder comenzar con el frontend.
+Implementa autenticación con sesiones HttpOnly + CSRF y argon2id, usuarios,
+grupos, inventario, parámetros, solicitudes, préstamos, incidencias, historial
+y reportes; cablea la app y el scheduler de caducidad; actualiza los sembradores
+con hash real; escribe pruebas de integración y deja todo en verde.
+```
+
+**Resumen de la respuesta**
+
+- Contratos Zod para todos los módulos y 28 operaciones de autorización.
+- Middleware de sesión/CSRF, rate limit, autorización y validación.
+- Servicios y rutas de auth, usuarios, inventario, parámetros, solicitudes, préstamos, incidencias e historial.
+- Entrega atómica con `updateMany` condicional; devolución con cobertura total; historial append-only con correcciones enlazadas.
+- Scheduler de caducidad por horas hábiles y cableado en `create-app`/`server`.
+- 10 pruebas nuevas de API (24/24 en total) y sembradores con `argon2id`.
+
+**Evaluación propia**
+
+| Aspecto | Valoración | Comentario |
+|---|---|---|
+| Cubre T-03…T-10 | Sí | Ver informes individuales |
+| Reglas de negocio | Sí | RN-01…RN-21 aplicadas en servicios y BD |
+| Pruebas | Sí | Integración contra PostgreSQL real, 24/24 |
+| Riesgos | Sí, documentados | Inconsistencia JWT en `PROPUESTA_STACK.md`; vulnerabilidades npm para T-18 |
+
+**Correcciones solicitadas a la IA**
+
+1. Alinear los nombres de campos con el esquema Prisma real (`fecha`, `validadaPor`).
+2. Serializar las pruebas de integración para evitar truncados concurrentes.
+3. Usar `@node-rs/argon2` en lugar de módulos con compilación nativa.
+
+**Decisión del equipo**
+
+- Aceptado. Backend listo para iniciar el Sprint 7 (frontend); pendiente autorización de `T-11`.
+
