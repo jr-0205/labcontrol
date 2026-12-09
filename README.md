@@ -35,8 +35,8 @@ Toda la planeación y la evidencia del proceso vive en `docs/`.
 | [`docs/PLAN_PROYECTO.md`](docs/PLAN_PROYECTO.md) | Plan maestro: sprints, reglas, prompts, checklist |
 | [`docs/BITACORA.md`](docs/BITACORA.md) | Índice de avances e informes |
 | [`docs/DECISIONES.md`](docs/DECISIONES.md) | Registro de decisiones técnicas y de gobernanza |
-| [`docs/interacciones_cline.md`](docs/interacciones_cline.md) | Evidencia de prompts y respuestas de Cline |
-| [`docs/GUIA_ENTORNO.md`](docs/GUIA_ENTORNO.md) | Entorno verificado y configuración de Cline |
+| [`docs/interacciones_ia.md`](docs/interacciones_ia.md) | Evidencia de prompts y respuestas de la IA |
+| [`docs/GUIA_ENTORNO.md`](docs/GUIA_ENTORNO.md) | Entorno verificado y flujo de trabajo con IA |
 | [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
 | [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |
 
@@ -55,7 +55,7 @@ labcontrol/
 2. Ninguna decisión técnica se toma sin justificarla en `docs/DECISIONES.md`.
 3. `.env` y credenciales **nunca** se suben al repositorio.
 4. Cada tarea termina con prueba, informe y commit antes de autorizar la siguiente.
-5. Toda conversación con Cline se registra el mismo día.
+5. Toda conversación con la IA se registra el mismo día.
 
 ## Próximos pasos
 

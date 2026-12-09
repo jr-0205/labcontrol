@@ -91,11 +91,23 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 1) |
+| Estado | Aceptada (2026-12-09) |
 | Decisión propuesta | Excluir correo, QR, app móvil y reportería avanzada |
 | Justificación | No son parte del problema central y consumen tiempo de sprints |
 | Consecuencias | Se listan como "futuro" en el análisis |
-| Evidencia | — |
+| Evidencia | `docs/ANALISIS_PROBLEMA.md` §5.2 |
+
+### D-09 · Cálculo del plazo de caducidad
+
+| Campo | Contenido |
+|---|---|
+| Estado | Propuesta (se cierra en Sprint 2) |
+| Contexto | RN-10 define 48 h hábiles; falta precisar qué cuenta como día hábil |
+| Opciones | (a) lunes a viernes sin feriados · (b) calendario institucional con feriados · (c) calendario totalmente configurable |
+| Recomendación | (a) en v1, con el número de horas configurable |
+| Justificación | Un calendario de feriados exige mantenimiento y no afecta el flujo central |
+| Consecuencias | Si se exige considerar feriados, se agrega una tabla de días no laborables sin tocar la lógica |
+| Evidencia | `docs/ANALISIS_PROBLEMA.md` Q-07 |
 
 ---
 
@@ -109,6 +121,7 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 | G-04 | ¿Quién marca un equipo como dañado? | Encargado al recibir; docente solo reporta incidencia | Propuesta |
 | G-05 | ¿Qué pasa si el docente no responde? | Caduca a las 48 h hábiles (configurable) | Propuesta |
 | G-06 | ¿Se necesita actor auditor/coordinador? | No en v1; el admin cumple esa función | Propuesta |
+| G-07 | ¿Quién libera un equipo `EN_REVISION`? | El encargado registra la revisión; el admin también puede hacerlo | Propuesta |
 
 ---
 

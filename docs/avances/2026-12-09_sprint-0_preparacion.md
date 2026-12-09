@@ -7,7 +7,7 @@
 | Integrantes | — |
 | Sprint | 0 — Preparación |
 | Tarea(s) | Repositorio, documentación base, entorno y Cline |
-| Estado al cerrar | Hecho (queda configurar el modelo de Cline) |
+| Estado al cerrar | Hecho (Cline descartado posteriormente; ver nota) |
 
 ## 1. Objetivo de la sesión
 
@@ -20,7 +20,11 @@ documentación (Sprints 1–5) sin escribir código de la aplicación.
 - Se creó el repositorio público en GitHub y se subió el commit inicial.
 - Se definió la estructura documental: plan maestro, bitácora, decisiones, interacciones y plantillas.
 - Se verificaron las versiones de Node.js, npm, Git, GitHub CLI y VS Code.
-- Se instaló la extensión Cline en VS Code (v4.1.28).
+- Se instaló la extensión Cline en VS Code (v4.1.28); más tarde el equipo decidió no usarla.
+
+> **Actualización (2026-12-09):** el equipo decidió abandonar Cline. El asistente de trabajo
+> pasó a ser un subagente de OpenCode y los pendientes de configuración de Cline quedaron
+> cancelados. El registro de interacciones vive en `docs/interacciones_ia.md`.
 - Se comprobó que `.env` está ignorado y que no hay credenciales versionadas.
 
 ## 3. Archivos creados o modificados
@@ -61,13 +65,12 @@ documentación (Sprints 1–5) sin escribir código de la aplicación.
 
 ## 7. Pendientes
 
-- [ ] Configurar el modelo de Cline (remoto para tareas grandes).
-- [ ] Probar que Cline lee el proyecto y responde sin generar código.
-- [ ] Registrar la primera interacción en `docs/interacciones_cline.md`.
+- [x] ~~Configurar el modelo de Cline~~ — cancelado: se trabaja con subagentes de OpenCode.
+- [x] Registrar la primera interacción en `docs/interacciones_ia.md` (IC-001, Sprint 1).
 - [ ] Ajustar el plan si cambian integrantes, semanas o stack (sección 2 del plan).
 
 ## 8. Próximo paso
 
-Cerrar la configuración de Cline y lanzar el **prompt del Sprint 1** (análisis del problema),
+Lanzar el **prompt del Sprint 1** (análisis del problema) con el subagente de OpenCode,
 guardando la respuesta en `docs/ANALISIS_PROBLEMA.md` y la conversación en
-`docs/interacciones_cline.md`.
+`docs/interacciones_ia.md`.

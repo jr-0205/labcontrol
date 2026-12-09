@@ -16,7 +16,7 @@ produce su propio `.md` dentro de `docs/`.
 |---|---|
 | Saber qué toca ahora | Sección 5 (sprints) y `docs/BITACORA.md` |
 | Registrar un avance del día | Crear `docs/avances/AAAA-MM-DD_sprint-X_tema.md` desde la plantilla |
-| Registrar una conversación con Cline | Añadir entrada en `docs/interacciones_cline.md` |
+| Registrar una conversación con la IA | Añadir entrada en `docs/interacciones_ia.md` |
 | Justificar una decisión técnica | Añadir fila en `docs/DECISIONES.md` |
 | Documentar la ejecución de una tarea | Crear `docs/informes/INFORME_T-XX.md` desde la plantilla |
 | Revisar reglas de negocio | Sección 3.4 (RN-01 a RN-10) |
@@ -53,13 +53,13 @@ Cada transición cambia el estado del préstamo y del equipo, y deja un registro
 
 **Restricción clave del curso:** los sprints 1 a 5 son **solo documentación y planeación**,
 sin código. Del sprint 6 en adelante se construye. Toda decisión técnica debe estar
-justificada (no elegida "porque sí") y respaldada por las interacciones con Cline.
+justificada (no elegida "porque sí") y respaldada por las interacciones con la IA.
 
 ---
 
 ## 2. Estado del proyecto y decisiones pendientes
 
-### 2.1 Decisiones que el equipo debe aprobar (no Cline)
+### 2.1 Decisiones que el equipo debe aprobar (no la IA)
 
 Estas decisiones están **abiertas** hasta que se cierren en `docs/DECISIONES.md`.
 
@@ -74,7 +74,7 @@ Estas decisiones están **abiertas** hasta que se cierren en `docs/DECISIONES.md
 | D-07 | Infraestructura | Docker opcional (docker-compose con BD) | Sprint 4 |
 | D-08 | Alcance | Sin correo, sin QR, sin app móvil en v1 | Sprint 1 |
 
-> Las recomendaciones son un punto de partida para **evaluar** lo que proponga Cline,
+> Las recomendaciones son un punto de partida para **evaluar** lo que proponga la IA,
 > no una decisión tomada. Cada una se justifica por escrito antes de aceptarla.
 
 ### 2.2 Decisiones de gobernanza (Sprint 2)
@@ -88,7 +88,7 @@ Estas decisiones están **abiertas** hasta que se cierren en `docs/DECISIONES.md
 | G-05 | ¿Qué pasa si el docente no responde? | La solicitud caduca a las 48 h hábiles (configurable) |
 | G-06 | ¿Actor auditor/coordinador? | El administrador cumple el rol de auditoría en v1 |
 
-Estas respuestas se validan con Cline y se documentan en `docs/matriz_actores.md`.
+Estas respuestas se validan con la IA y se documentan en `docs/matriz_actores.md`.
 
 ---
 
@@ -114,7 +114,7 @@ Estas respuestas se validan con Cline y se documentan en `docs/matriz_actores.md
 - Reportería avanzada / dashboard con gráficos complejos.
 - Microservicios, Kubernetes, alta disponibilidad.
 
-> **Criterio:** si Cline propone algo de esta lista, se recorta o se marca como "futuro".
+> **Criterio:** si la IA propone algo de esta lista, se recorta o se marca como "futuro".
 > Si falta tiempo, se recorta funcionalidad, nunca la calidad del flujo central.
 
 ### 3.2 Actores y permisos (resumen)
@@ -180,6 +180,7 @@ stateDiagram-v2
 | **RN-08** | Máximo **3 equipos** por solicitud (configurable) y fecha de devolución obligatoria y futura | Backend (validación) + UI |
 | **RN-09** | Una solicitud no puede tener equipos repetidos | Backend (validación) |
 | **RN-10** | Una solicitud `PENDIENTE` caduca a las 48 h hábiles sin respuesta | Job/consulta (opcional v1) |
+| **RN-11…RN-16** | Ampliación definida en el análisis: baja lógica no solicitable, salida controlada de `EN_REVISION`, parámetros solo del administrador, usuario desactivado, historial inmutable y exclusividad de préstamo activo | `docs/ANALISIS_PROBLEMA.md` §9 |
 
 > RN-08, RN-09 y RN-10 son parámetros: si el profesor pide otro valor, se cambia sin tocar el código.
 
@@ -213,9 +214,9 @@ borrado lógico (`activo`) donde aplique, y nombres en español consistentes.
 
 | Sprint | Fase | Entregable | Evidencia | Semana sugerida |
 |---|---|---|---|---|
-| 0 | Preparación | Repo + `docs/` + Cline listo | README, `.gitignore`, primer commit | 1 |
+| 0 | Preparación | Repo + `docs/` + asistente IA listo | README, `.gitignore`, primer commit | 1 |
 | 1 | Análisis del problema | `docs/ANALISIS_PROBLEMA.md` | Prompts y respuestas guardadas | 1–2 |
-| 2 | Actores y permisos | `docs/matriz_actores.md` | Correcciones propias a Cline | 2 |
+| 2 | Actores y permisos | `docs/matriz_actores.md` | Correcciones propias a la IA | 2 |
 | 3 | Arquitectura | `docs/PROPUESTA_ARQUITECTURA.md` | Justificación aceptar/rechazar | 3 |
 | 4 | Stack tecnológico | `docs/PROPUESTA_STACK.md` | Tabla de tecnologías | 3–4 |
 | 5 | Plan de actuación | `docs/PLAN_DESARROLLO.md` | Plan aprobado con tareas T-XX | 4 |
@@ -230,7 +231,7 @@ borrado lógico (`activo`) donde aplique, y nombres en español consistentes.
 **Actividades**
 1. Crear repositorio `labcontrol` en GitHub y clonarlo.
 2. Primer commit con `README.md`, `.gitignore` y `docs/`.
-3. Verificar Cline en VS Code (modelo remoto para tareas grandes; Ollama solo para consultas simples).
+3. Verificar el asistente IA: subagentes de OpenCode. Cline queda descartado por decisión del equipo.
 4. Confirmar que `.env` está en `.gitignore` **desde el inicio**.
 
 **Entregable:** repositorio con estructura y primer commit.
@@ -249,8 +250,8 @@ borrado lógico (`activo`) donde aplique, y nombres en español consistentes.
 - Reglas de negocio (referenciar RN-01…RN-10)
 - Riesgos
 
-**Revisión propia obligatoria:** ¿el alcance cabe en 12 semanas? ¿Cline inventó correos, QR, móvil?
-Recortar o pasar a "futuro". Documentar la corrección en `interacciones_cline.md`.
+**Revisión propia obligatoria:** ¿el alcance cabe en 12 semanas? ¿la IA inventó correos, QR, móvil?
+Recortar o pasar a "futuro". Documentar la corrección en `interacciones_ia.md`.
 
 **Entregable:** `docs/ANALISIS_PROBLEMA.md` aprobado.
 
@@ -264,7 +265,7 @@ Recortar o pasar a "futuro". Documentar la corrección en `interacciones_cline.m
 - Matriz actor × módulo
 - Conflictos detectados y **decisiones G-01…G-06** resueltas
 
-**Preguntas de gobernanza a plantear a Cline:** ver sección 2.2.
+**Preguntas de gobernanza a plantear a la IA:** ver sección 2.2.
 
 **Entregable:** `docs/matriz_actores.md` con las decisiones del equipo incorporadas.
 
@@ -277,7 +278,7 @@ Recortar o pasar a "futuro". Documentar la corrección en `interacciones_cline.m
 **Por cada alternativa:** funcionamiento, componentes, comunicación, ventajas, desventajas,
 complejidad, crecimiento, infraestructura. Incluir diagrama Mermaid.
 
-**Contra-preguntas obligatorias si Cline propone microservicios:** ¿qué servicios hacen falta
+**Contra-preguntas obligatorias si la IA propone microservicios:** ¿qué servicios hacen falta
 de verdad?, ¿qué datos administra cada uno?, ¿cómo se comunican?, ¿qué pasa si uno falla?,
 ¿hace falta API Gateway?, ¿vale la pena la complejidad para 1–2 estudiantes?
 
@@ -372,7 +373,7 @@ críticos, reporte de resultados y fallos, `README.md` final.
 
 ## 6. Biblioteca de prompts
 
-> Copiar tal cual, sustituyendo `[…]`. Cada respuesta se registra en `docs/interacciones_cline.md`.
+> Copiar tal cual, sustituyendo `[…]`. Cada respuesta se registra en `docs/interacciones_ia.md`.
 
 ### 6.1 Sprint 1 — Análisis
 
@@ -485,7 +486,7 @@ labcontrol/
 │   ├── PLAN_PROYECTO.md          ← este documento (mapa maestro)
 │   ├── BITACORA.md               ← índice de avances e informes
 │   ├── DECISIONES.md             ← registro de decisiones (D-xx, G-xx)
-│   ├── interacciones_cline.md    ← evidencia de prompts y respuestas
+│   ├── interacciones_ia.md       ← evidencia de prompts y respuestas
 │   ├── ANALISIS_PROBLEMA.md      ← Sprint 1
 │   ├── matriz_actores.md         ← Sprint 2
 │   ├── PROPUESTA_ARQUITECTURA.md ← Sprint 3
@@ -516,7 +517,7 @@ Un commit por tarea o por bloque lógico. Nunca subir `.env` ni credenciales.
 
 | Evidencia | Dónde |
 |---|---|
-| Conversación con Cline | `docs/interacciones_cline.md` |
+| Conversación con la IA | `docs/interacciones_ia.md` |
 | Avance del día | `docs/avances/` |
 | Informe de ejecución de tarea | `docs/informes/INFORME_T-XX.md` |
 | Decisión técnica | `docs/DECISIONES.md` |
@@ -557,11 +558,11 @@ Un commit por tarea o por bloque lógico. Nunca subir `.env` ni credenciales.
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Alcance inflado por Cline (correo, QR, móvil) | Alto | Recortar en Sprint 1; congelar alcance v1 |
+| Alcance inflado por la IA (correo, QR, móvil) | Alto | Recortar en Sprint 1; congelar alcance v1 |
 | Stack desconocido | Alto | Elegir lo que se domina; spike de 1 día si hay duda |
 | Cambios de estado inconsistentes | Alto | Servicio central de transiciones + transacciones + RN-07 |
 | Falta de tiempo | Alto | Recortar funciones, nunca el flujo central |
-| Pérdida de evidencia de Cline | Medio | Registrar cada sesión el mismo día |
+| Pérdida de evidencia de las interacciones | Medio | Registrar cada sesión el mismo día |
 | Credenciales en el repo | Alto | `.env` en `.gitignore` desde el primer commit |
 | Pruebas solo al final | Medio | Probar cada tarea en Postman antes de avanzar |
 | Conflictos de permisos mal resueltos | Medio | Cerrar G-01…G-06 antes del Sprint 3 |
@@ -570,7 +571,7 @@ Un commit por tarea o por bloque lógico. Nunca subir `.env` ni credenciales.
 
 ## 10. Checklist final de entrega
 
-- [ ] 1. Interacciones con Cline (PDF o MD) — `docs/interacciones_cline.md`
+- [ ] 1. Interacciones con la IA (prompts, respuestas y correcciones) — `docs/interacciones_ia.md`
 - [ ] 2. `matriz_actores.md`
 - [ ] 3. Análisis del problema
 - [ ] 4. Arquitectura
@@ -588,4 +589,4 @@ Un commit por tarea o por bloque lógico. Nunca subir `.env` ni credenciales.
 1. Revisar y aprobar este plan (ajustar semanas, equipo y stack).
 2. Crear el repositorio en GitHub y hacer el primer commit (Sprint 0).
 3. Lanzar el prompt del Sprint 1 y registrar la conversación.
-4. Revisar el análisis de Cline con la lista de recortes (sección 3.1) antes de aprobarlo.
+4. Revisar el análisis de la IA con la lista de recortes (sección 3.1) antes de aprobarlo.

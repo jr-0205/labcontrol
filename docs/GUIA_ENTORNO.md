@@ -1,7 +1,8 @@
-# Entorno de desarrollo — LabControl
+# Entorno de trabajo — LabControl
 
-Registro de las herramientas verificadas para el Sprint 0 y de la configuración de Cline.
-Este documento es evidencia de que el entorno quedó listo antes de empezar a documentar.
+Registro de las herramientas verificadas en el Sprint 0 y del flujo de trabajo con el
+asistente de IA. Este documento es evidencia de que el entorno quedó listo antes de empezar
+a documentar.
 
 ---
 
@@ -16,7 +17,8 @@ Verificación realizada el **2026-12-09** en Windows.
 | Git | 2.55.0.windows.3 | ✅ OK | Control de versiones |
 | GitHub CLI (`gh`) | 2.100.0 | ✅ OK | Autenticado como `jr-0205` |
 | VS Code | 1.149.1 | ✅ OK | Editor del proyecto |
-| Cline | 4.1.28 | ✅ Instalado · ⏳ falta configurar modelo | Extensión `saoudrizwan.claude-dev` |
+| Extensión Cline | 4.1.28 | ⚠️ Instalada, **descartada** | El equipo decidió no usarla |
+| Subagente OpenCode | — | ✅ En uso | Genera documentos y código por tarea |
 
 ### Comprobaciones
 
@@ -26,44 +28,50 @@ npm --version       # 11.17.0
 git --version       # 2.55.0.windows.3
 gh --version        # 2.100.0
 code --version      # 1.149.1
-code --list-extensions | Select-String "saoudrizwan.claude-dev"
 ```
 
 ---
 
-## 2. Configuración de Cline (pendiente de completar por el equipo)
+## 2. Flujo de trabajo con el asistente de IA
 
-Cline ya está instalado, pero **no está configurado con un modelo**. Pasos:
+A partir del Sprint 1 el proyecto trabaja con **subagentes de OpenCode**. Cline se instaló
+en el Sprint 0, pero el equipo decidió no usarlo; la evidencia de las interacciones se
+conserva igual en `docs/interacciones_ia.md`.
 
-1. Abrir VS Code en la carpeta del proyecto: `code C:\Users\CARLOS_JR\Desktop\PROYECTO`.
-2. Abrir el panel de Cline (icono en la barra lateral o `Ctrl+Shift+P` → `Cline: Open`).
-3. Configurar el proveedor de modelo:
-   - **Recomendado:** un modelo remoto (API key propia u OpenRouter) para las tareas grandes
-     (análisis, arquitectura, generación de módulos).
-   - **Ollama local:** solo para consultas simples, por la RAM limitada del equipo.
-4. Verificar que Cline puede leer el proyecto: pedirle *"lista los archivos de la carpeta docs/"*.
-5. Desactivar la auto-aprobación de escritura/ejecución: queremos revisar cada cambio y
-   conservar la conversación como evidencia.
-6. Hacer una prueba controlada: pedirle que **no** genere código todavía y que explique qué
-   archivos ve.
+**Cómo se encarga una tarea al subagente**
 
-> **Riesgo:** si el modelo local se queda corto de contexto, Cline perderá el hilo.
-> En ese caso, abrir una tarea nueva y adjuntar los `.md` de `docs/` como referencia.
+1. Se define el alcance exacto (sprint, tarea, archivo de salida).
+2. Se le pasan como contexto los documentos ya aprobados (`PLAN_PROYECTO.md`, reglas RN-xx,
+   decisiones cerradas).
+3. Se le prohíbe explícitamente salirse del alcance (código, funciones no pedidas).
+4. Se revisa la respuesta con ojo crítico antes de aceptarla.
+5. Se registra el prompt y la evaluación en `docs/interacciones_ia.md` (entrada `IC-XXX`).
+6. Solo entonces se commitea el documento como aprobado.
 
-### Cómo exportar las conversaciones
+**Reglas de contexto**
 
-| Método | Cuándo usarlo |
-|---|---|
-| Botón de exportar del historial de Cline | Al cerrar una sesión importante |
-| Copiar prompt y respuesta a `docs/interacciones_cline.md` | Siempre (obligatorio) |
-| Guardar el `.md` exportado en `docs/evidencias/cline/` | Como respaldo adicional |
-
-**Convención de nombres:** `IC-001_sprint-1_analisis.md`, `IC-002_sprint-2_actores.md`, …
-El índice vive en `docs/interacciones_cline.md`.
+- Una tarea por sesión; no pedir "todo el sistema" de una vez.
+- Si el subagente no conoce una decisión, se le entrega el `.md` correspondiente.
+- Las correcciones se piden por escrito y se registran; no se acepta la primera respuesta
+  sin evaluarla.
 
 ---
 
-## 3. Verificación de seguridad del repositorio
+## 3. Evidencias de las interacciones
+
+| Método | Cuándo usarlo |
+|---|---|
+| Prompt y evaluación en `docs/interacciones_ia.md` | Siempre (obligatorio) |
+| Avance de la sesión en `docs/avances/` | Al cerrar cada sesión |
+| Informe de tarea en `docs/informes/` | Al cerrar cada tarea de código |
+| Copia del chat exportado en `docs/evidencias/ia/` | Como respaldo adicional |
+
+**Convención de nombres:** `IC-001_sprint-1_analisis.md`, `IC-002_sprint-2_actores.md`, …
+El índice vive en `docs/interacciones_ia.md`.
+
+---
+
+## 4. Verificación de seguridad del repositorio
 
 | Comprobación | Comando | Resultado |
 |---|---|---|
@@ -77,7 +85,7 @@ El índice vive en `docs/interacciones_cline.md`.
 
 ---
 
-## 4. Checklist de Sprint 0
+## 5. Checklist de Sprint 0
 
 - [x] Repositorio Git inicializado en `main`
 - [x] Repositorio remoto creado: <https://github.com/jr-0205/labcontrol>
@@ -85,9 +93,6 @@ El índice vive en `docs/interacciones_cline.md`.
 - [x] `.gitignore` con `.env` desde el primer commit
 - [x] Carpeta `docs/` con plan, bitácora, decisiones y plantillas
 - [x] Primer commit realizado y subido (`ca4fe25`)
-- [x] Cline instalado (v4.1.28)
-- [ ] Cline configurado con modelo y probado
-- [ ] Primera interacción registrada en `docs/interacciones_cline.md`
-
-**Criterio de cierre:** cuando los dos últimos puntos estén marcados, el Sprint 0 queda
-cerrado y se puede lanzar el prompt del Sprint 1.
+- [x] Herramientas de desarrollo verificadas
+- [x] Asistente de IA definido: subagentes de OpenCode
+- [ ] Primera interacción registrada en `docs/interacciones_ia.md` (se cierra en Sprint 1)
