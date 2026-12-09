@@ -4,7 +4,7 @@ Aplicación web para administrar el inventario de los laboratorios y controlar e
 de equipos (laptops, proyectores, cables, herramientas).
 
 **Repositorio:** <https://github.com/jr-0205/labcontrol>
-**Estado:** Sprints 0–2 completados — siguiente: Sprint 3 (arquitectura).
+**Estado:** Sprints 0–3 completados — siguiente: Sprint 4 (stack).
 
 > Este README se reescribirá en el Sprint 8 con la instalación definitiva, variables de
 > entorno y usuarios de prueba. La versión actual describe el proyecto y cómo se documenta.
@@ -38,6 +38,7 @@ Toda la planeación y la evidencia del proceso vive en `docs/`.
 | [`docs/interacciones_ia.md`](docs/interacciones_ia.md) | Evidencia de prompts y respuestas de la IA |
 | [`docs/ANALISIS_PROBLEMA.md`](docs/ANALISIS_PROBLEMA.md) | Sprint 1: problema, RF, RNF y reglas de negocio |
 | [`docs/matriz_actores.md`](docs/matriz_actores.md) | Sprint 2: actores, permisos y gobernanza |
+| [`docs/PROPUESTA_ARQUITECTURA.md`](docs/PROPUESTA_ARQUITECTURA.md) | Sprint 3: alternativas y arquitectura elegida |
 | [`docs/GUIA_ENTORNO.md`](docs/GUIA_ENTORNO.md) | Entorno verificado y flujo de trabajo con IA |
 | [`docs/avances/`](docs/avances/) | Bitácora fina por sesión |
 | [`docs/informes/`](docs/informes/) | Informes de ejecución por tarea |
@@ -61,6 +62,6 @@ labcontrol/
 
 ## Próximos pasos
 
-1. Revisar y aprobar `docs/PLAN_PROYECTO.md`.
-2. Crear el repositorio en GitHub y subir el commit inicial.
-3. Ejecutar el Sprint 1 (análisis del problema).
+1. Revisar y aprobar `docs/PROPUESTA_ARQUITECTURA.md` (alternativa A).
+2. Cerrar el stack en el Sprint 4 (`PROPUESTA_STACK.md`).
+3. Ejecutar el Sprint 5 (plan de desarrollo) y comenzar a construir en el Sprint 6.

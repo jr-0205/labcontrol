@@ -1,8 +1,8 @@
 # LabControl — Plan del proyecto
 
-> **Versión:** 0.1 (borrador para revisión)
+> **Versión:** 0.2
 > **Fecha:** 2026-12-09
-> **Estado:** Sprint 0 en curso — planificación documental aprobada pendiente
+> **Estado:** Sprints 0–3 completados — siguiente: Sprint 4 (stack)
 > **Referencia:** PDF de la asignatura (8 fases) + decisiones del equipo
 
 ---
@@ -65,7 +65,7 @@ Estas decisiones están **abiertas** hasta que se cierren en `docs/DECISIONES.md
 
 | ID | Tema | Recomendación inicial | Se cierra en |
 |---|---|---|---|
-| D-01 | Arquitectura | Monolito modular por capas | Sprint 3 |
+| D-01 | Arquitectura | Monolito modular por dominio, con capas internas (aceptada) | Cerrada |
 | D-02 | Backend | Node.js + Express | Sprint 4 |
 | D-03 | Base de datos | PostgreSQL (MySQL es alternativa válida) | Sprint 4 |
 | D-04 | ORM | Prisma | Sprint 4 |
@@ -190,26 +190,28 @@ stateDiagram-v2
 | **RN-10** | Una solicitud `PENDIENTE` caduca a las 48 h hábiles (lunes a viernes, sin feriados, configurable) | Job/consulta (obligatorio v1) |
 | **RN-11…RN-21** | Ampliación definida en el análisis y el Sprint 2: baja lógica, salida controlada de `EN_REVISION`, parámetros, usuario desactivado, historial inmutable, exclusividad de préstamo, límite de solicitudes activas, devolución total, atraso, incidencias y anulación de autorizadas | `docs/ANALISIS_PROBLEMA.md` §9 y `docs/matriz_actores.md` §10 |
 
-> RN-08, RN-09 y RN-10 son parámetros: si el profesor pide otro valor, se cambia sin tocar el código.
+> RN-08, RN-10 y RN-17 son parámetros: si el profesor pide otro valor, se cambia sin tocar el código. RN-09 es una invariante fija.
 
 ---
 
 ## 4. Modelo de datos preliminar
 
-Entidades mínimas (se confirma en Sprint 2/5 y se implementa en T-02):
+Entidades mínimas (se confirman en el Sprint 5 y se implementan en T-02):
 
 | Entidad | Campos clave |
 |---|---|
-| `Usuario` | id, nombre, email, password_hash, rol, activo, grupo_id (docente/alumno) |
+| `Usuario` | id, nombre, email, password_hash, rol, activo |
 | `Grupo` | id, nombre, docente_id |
+| `Matricula` | grupo_id, alumno_id (relación N:M alumno-grupo) |
 | `Categoria` | id, nombre, descripción |
 | `Equipo` | id, código/inventario, nombre, categoría, estado, activo |
 | `Solicitud` | id, alumno_id, docente_id, estado, fecha_solicitud, fecha_devolucion, motivo |
 | `SolicitudDetalle` | solicitud_id, equipo_id (sin duplicados) |
 | `Prestamo` | id, solicitud_id, encargado_entrega_id, fecha_entrega, fecha_devolucion_real, estado |
 | `PrestamoDetalle` | prestamo_id, equipo_id, estado_devolucion (OK/DAÑADO), observación |
-| `Movimiento` | id, entidad, entidad_id, estado_anterior, estado_nuevo, usuario_id, fecha, observación |
-| `Incidencia` | id, equipo_id, prestamo_id, descripción, severidad, reportado_por, fecha |
+| `Movimiento` | id, entidad, entidad_id, estado_anterior, estado_nuevo, usuario_id, fecha, observación, movimiento_anterior_id |
+| `Incidencia` | id, equipo_id, prestamo_id, descripción, severidad, reportado_por, validada_por, fecha |
+| `Parametro` | clave, valor, tipo, descripción, actualizado_por, actualizado_en |
 
 Convenciones: `id` numérico o UUID (decidir), `created_at` / `updated_at` en todas las tablas,
 borrado lógico (`activo`) donde aplique, y nombres en español consistentes.

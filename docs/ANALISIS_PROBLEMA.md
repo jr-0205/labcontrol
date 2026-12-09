@@ -370,14 +370,14 @@ stateDiagram-v2
 
 ---
 
-## 13. Preguntas abiertas para el equipo
+## 13. Preguntas de gobernanza (cerradas en el Sprint 2)
 
 | ID | Pregunta | Afecta a |
 |---|---|---|
 | Q-01 | ¿Un docente puede autorizar solicitudes de alumnos de otros grupos o solo de los grupos que tiene asignados? | RF-11, RN-03 |
-| Q-02 | ¿Se puede anular una solicitud ya `AUTORIZADA`? ¿Quién lo hace, con qué motivo y en qué momento? | Flujo, RN-02, RN-07 |
+| Q-02 | ¿Se puede anular una solicitud ya `AUTORIZADA`? ¿Quién lo hace, con qué motivo y en qué momento? | Flujo, RN-02, RN-07, RN-21 |
 | Q-03 | ¿La devolución debe ser total o se aceptan devoluciones parciales de los equipos de una misma solicitud? | RF-15, RF-16, RN-05 |
-| Q-04 | ¿Qué ocurre cuando la fecha de devolución vence y el equipo no se ha devuelto: se marca el retraso, se bloquea al alumno o solo se reporta? | RF-15, RN-08 |
+| Q-04 | ¿Qué ocurre cuando la fecha de devolución vence y el equipo no se ha devuelto: se marca el retraso, se bloquea al alumno o solo se reporta? | RF-15, RN-19 |
 | Q-05 | ¿Quién puede reportar una incidencia (RF-18) y qué efecto tiene sobre el estado del equipo? ¿Requiere validación del encargado? | RF-18, RN-05 |
 | Q-06 | ¿Quién autoriza que un equipo `EN_REVISION` vuelva a `DISPONIBLE`: el encargado o el administrador? ¿Se exige una observación de revisión? | RF-17, RN-12 |
 | Q-07 | ¿Cómo se calculan las 48 horas hábiles de RN-10: calendario institucional con feriados, solo lunes a viernes o un calendario configurable por el administrador? | RF-13, RN-10, RN-13 |
@@ -394,7 +394,7 @@ estructura y el contenido, con los siguientes ajustes:
 
 | # | Observación de la revisión | Corrección aplicada |
 |---|---|---|
-| 1 | RNF-04, RNF-05, RNF-07, RNF-10 y RNF-11 exigían condiciones de producción (20 usuarios concurrentes, 99 % de disponibilidad, tres sistemas operativos) desproporcionadas para un piloto académico de 12 semanas. | Criterios reducidos a un entorno de demostración realista: 10 usuarios, p95 de 1,5 s, restauración en 30 min y un solo sistema operativo. |
+| 1 | RNF-04, RNF-05, RNF-07, RNF-10 y RNF-11 exigían condiciones de producción (20 usuarios concurrentes, 99 % de disponibilidad, tres sistemas operativos) desproporcionadas para un piloto académico de 12 semanas. | Criterios reducidos a un entorno de demostración realista: 10 usuarios, p95 de 1,5 s, restauración del servicio en 30 min (del respaldo, 2 h) y un solo sistema operativo. |
 | 2 | OE-06 y el criterio de éxito de usabilidad pedían 10 participantes; el piloto no garantiza ese volumen. | Se ajustó a 5 participantes, con 4 de 5 respuestas correctas. |
 | 3 | La IA añadió RN-11 a RN-16 sin reflejarlas en el plan maestro. | Se dejó un puntero en `PLAN_PROYECTO.md` §3.4 para mantener una sola fuente de verdad. |
 | 4 | RF-20 (reportes) y RF-03 (cambio de contraseña) son prescindibles para el flujo central. | Se marcan como recortables por prioridad Baja; no se eliminan. |

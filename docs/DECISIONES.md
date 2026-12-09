@@ -13,13 +13,13 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 3) |
-| Contexto | Equipo de 1–2 estudiantes, ~12 semanas, aplicación CRUD con flujo de estados |
-| Opciones | (a) Monolito modular por capas · (b) Cliente-servidor por capas · (c) Microservicios |
-| Recomendación | (a) Monolito modular por capas |
-| Justificación | Un solo despliegue, menor infraestructura, transacciones simples para las reglas de estado. Microservicios no se justifican. |
-| Consecuencias | Si en el futuro se necesita escalar, los módulos ya están separados por dominio. |
-| Evidencia | — (pendiente `PROPUESTA_ARQUITECTURA.md`) |
+| Estado | Aceptada (2026-12-09) |
+| Contexto | Equipo de 1–2 estudiantes, ~12 semanas, aplicación con flujo de estados y operaciones atómicas |
+| Opciones | (a) Monolito modular por dominio, con capas internas · (b) Cliente-servidor por capas técnicas · (c) Microservicios |
+| Decisión | (a) Monolito modular por dominio, con capas internas: un despliegue, una base de datos y módulos con interfaz pública |
+| Justificación | Permite transacciones locales para entrega y devolución, y escritura atómica del historial; concentra la autorización y mantiene el costo operativo manejable. Comparación ponderada: A 4,20 · B 3,80 · C 1,60 |
+| Consecuencias | Se sacrifica escalabilidad horizontal y se acepta un punto único de fallo; los límites entre módulos exigen disciplina. Microservicios queda descartado para la v1 |
+| Evidencia | `docs/PROPUESTA_ARQUITECTURA.md` §8, §9 y §12 |
 
 ### D-02 · Backend
 
@@ -70,11 +70,11 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 | Campo | Contenido |
 |---|---|
 | Estado | Propuesta (se cierra en Sprint 4) |
-| Opciones | JWT + middleware de roles · Sesiones con cookies |
-| Recomendación | JWT + middleware de autorización por rol |
-| Justificación | Adecuado para SPA + API; permite probar permisos fácilmente en Postman. |
-| Consecuencias | Hay que cuidar expiración y almacenamiento del token. |
-| Evidencia | — |
+| Opciones | JWT + autorización en dos niveles (rol y alcance own/grupo/global) · Sesiones con cookies |
+| Decisión | JWT + política única de autorización que valida rol y alcance del registro en el servidor |
+| Justificación | Además del rol hay que validar propiedad o grupo en cada operación (RNF-01, matriz §7); así las pruebas 401/403/404/409 son verificables. |
+| Consecuencias | El token debe expirar y validarse contra el usuario activo; la interfaz solo oculta opciones. Las transiciones con observación obligatoria (rechazo, anulación, devolución con daño, atraso, revisión, baja) se validan en el dominio. |
+| Evidencia | `docs/matriz_actores.md` §5 y §7.3; `docs/PROPUESTA_ARQUITECTURA.md` §10.6 |
 
 ### D-07 · Infraestructura
 
@@ -101,13 +101,13 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 
 | Campo | Contenido |
 |---|---|
-| Estado | Propuesta (se cierra en Sprint 2) |
+| Estado | Aceptada (2026-12-09) |
 | Contexto | RN-10 define 48 h hábiles; falta precisar qué cuenta como día hábil |
 | Opciones | (a) lunes a viernes sin feriados · (b) calendario institucional con feriados · (c) calendario totalmente configurable |
 | Recomendación | (a) en v1, con el número de horas configurable |
 | Justificación | Un calendario de feriados exige mantenimiento y no afecta el flujo central |
 | Consecuencias | Si se exige considerar feriados, se agrega una tabla de días no laborables sin tocar la lógica |
-| Evidencia | `docs/ANALISIS_PROBLEMA.md` Q-07 |
+| Evidencia | `docs/ANALISIS_PROBLEMA.md` Q-07; `docs/matriz_actores.md` §4 |
 
 ### D-10 · Roles excluyentes
 

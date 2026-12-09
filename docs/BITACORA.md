@@ -14,9 +14,9 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | 2026-12-09 | 0 | Estructura documental y plan maestro creados | `docs/PLAN_PROYECTO.md` | Hecho |
 | 2026-12-09 | 0 | Repositorio en GitHub + primer commit | [github.com/jr-0205/labcontrol](https://github.com/jr-0205/labcontrol) | Hecho |
 | 2026-12-09 | 0 | Entorno verificado y asistente IA definido (Cline descartado) | `docs/GUIA_ENTORNO.md` | Hecho |
-| 2026-12-09 | 1 | Análisis del problema (20 RF, 12 RNF, 16 RN) | `docs/ANALISIS_PROBLEMA.md` | Hecho |
+| 2026-12-09 | 1 | Análisis del problema (21 RF, 12 RNF, 21 RN) | `docs/ANALISIS_PROBLEMA.md` | Hecho |
 | 2026-12-09 | 2 | Matriz de actores, permisos y gobernanza cerrada | `docs/matriz_actores.md` | Hecho |
-| — | 3 | Propuesta de arquitectura | `docs/PROPUESTA_ARQUITECTURA.md` | Pendiente |
+| 2026-12-09 | 3 | Arquitectura: A 4,20 · B 3,80 · C 1,60; se elige el monolito modular | `docs/PROPUESTA_ARQUITECTURA.md` | Hecho |
 | — | 4 | Propuesta de stack tecnológico | `docs/PROPUESTA_STACK.md` | Pendiente |
 | — | 5 | Plan de actuación detallado | `docs/PLAN_DESARROLLO.md` | Pendiente |
 
@@ -42,6 +42,7 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | 2026-12-09 | — | — | Planificación, estructura de `docs/`, repo en GitHub y entorno verificado | Lanzar Sprint 1 |
 | 2026-12-09 | — | — | Sprint 1: análisis del problema generado y revisado | Cerrar preguntas abiertas en Sprint 2 |
 | 2026-12-09 | — | — | Sprint 2: matriz de actores, 13 decisiones cerradas y documentos reconciliados | Diseñar la arquitectura (Sprint 3) |
+| 2026-12-09 | — | — | Sprint 3: arquitectura comparada (A 4,20 · B 3,80 · C 1,60) y D-01 aceptada | Elegir el stack (Sprint 4) |
 
 ---
 

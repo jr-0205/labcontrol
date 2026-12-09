@@ -22,6 +22,7 @@ con un subagente de OpenCode. La evidencia se conserva igual; solo cambia la her
 |---|---|---|---|---|---|
 | IC-001 | 2026-12-09 | 1 | Análisis del problema | Subagente OpenCode | Ver entrada |
 | IC-002 | 2026-12-09 | 2 | Matriz de actores y permisos | Subagente OpenCode | Ver entrada |
+| IC-003 | 2026-12-09 | 3 | Propuesta de arquitectura | Subagente OpenCode | Ver entrada |
 
 ---
 
@@ -141,6 +142,64 @@ pendientes. Cada permiso debía ser verificable. Solo podía crear ese archivo.
 - Documento: `docs/matriz_actores.md` v1.1
 - Avance: `docs/avances/2026-12-09_sprint-2_actores.md`
 - Commit: `8bd752a`
+
+---
+
+## IC-003 · Propuesta de arquitectura
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 2026-12-09 |
+| Sprint / tarea | Sprint 3 |
+| Herramienta | Subagente de OpenCode (`general`) |
+| Archivo generado | `docs/PROPUESTA_ARQUITECTURA.md` |
+
+**Prompt enviado**
+
+```text
+Arquitecto de software. Sprint 3: comparar monolito modular, cliente-servidor por capas y
+microservicios para LabControl, con drivers de transacciones atómicas, historial inmutable,
+autorización por rol y alcance, parámetros configurables, 1-2 estudiantes y 12 semanas.
+Contra-preguntas obligatorias para microservicios y sección "por qué acepto / rechazo" cada
+opción. Criterios con pesos que sumen 100 %, matriz de puntuación, arquitectura detallada de
+la elegida (capas, módulos, secuencia de entrega, transacciones, autorización, errores,
+pruebas, despliegue, riesgos) y ADR listo para DECISIONES.md. Sin código ni stack. Solo crear
+docs/PROPUESTA_ARQUITECTURA.md.
+```
+
+**Resumen de la respuesta**
+
+- A (monolito modular por dominio): 4,20 · B (capas técnicas): 3,80 · C (microservicios): 1,60.
+- Recomendó A por transacciones locales, historial atómico, autorización central y operación simple.
+- Respondió las seis contra-preguntas de microservicios y documentó 9 inconsistencias previas.
+
+**Evaluación propia**
+
+| Aspecto | Valoración | Comentario |
+|---|---|---|
+| ¿Responde al pedido? | Sí | Comparación completa y arquitectura detallada |
+| ¿Puntuación coherente? | Sí | Pesos 100 % y totales verificados |
+| ¿Rechazo de C justificado? | Sí | No es una preferencia: argumenta costo y consistencia |
+| ¿Realismo del plazo? | Sí | Sin gateway, bus ni múltiples bases |
+| ¿Detecta contradicciones? | Sí | 9 hallazgos corregidos |
+
+**Correcciones solicitadas a la IA**
+
+1. Precisar D-01 como monolito modular por dominio, con capas internas.
+2. Aclarar que RN-09 es invariante y no parámetro.
+3. Separar restauración del servicio (30 min) de restauración del respaldo (2 h).
+4. Ampliar D-06 a autorización por rol y por alcance.
+5. Ajustar el modelo preliminar (parámetros, matrícula y movimiento anterior).
+
+**Decisión del equipo**
+
+- Aceptado con cambios. Se aprueba la alternativa A y D-01 pasa a "Aceptada".
+
+**Evidencia**
+
+- Documento: `docs/PROPUESTA_ARQUITECTURA.md` v1.1
+- Avance: `docs/avances/2026-12-09_sprint-3_arquitectura.md`
+- Commit: pendiente
 
 ---
 
