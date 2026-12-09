@@ -34,12 +34,12 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | — | T-08 | Entregas atómicas y concurrencia | `docs/informes/INFORME_T-08.md` | Hecho |
 | — | T-09 | Devoluciones, daños, revisión e incidencias | `docs/informes/INFORME_T-09.md` | Hecho |
 | — | T-10 | Historial, reportes y matriz 28 operaciones | `docs/informes/INFORME_T-10.md` | Hecho |
-| — | T-11 | Frontend base, login y guardas por rol | `docs/informes/INFORME_T-11.md` | Pendiente |
-| — | T-12 | Catálogo, solicitudes del alumno e incidencias | `docs/informes/INFORME_T-12.md` | Pendiente |
-| — | T-13 | Bandeja del docente | `docs/informes/INFORME_T-13.md` | Pendiente |
-| — | T-14 | Panel del encargado | `docs/informes/INFORME_T-14.md` | Pendiente |
-| — | T-15 | Panel de administrador e historial/reportes | `docs/informes/INFORME_T-15.md` | Pendiente |
-| — | T-16 | Integración mismo-origen y endurecimiento HTTP | `docs/informes/INFORME_T-16.md` | Pendiente |
+| — | T-11 | Frontend base, login y guardas por rol | `docs/informes/INFORME_T-11.md` | Hecho |
+| — | T-12 | Catálogo, solicitudes del alumno e incidencias | `docs/informes/INFORME_T-12.md` | Hecho |
+| — | T-13 | Bandeja del docente | `docs/informes/INFORME_T-13.md` | Hecho |
+| — | T-14 | Panel del encargado | `docs/informes/INFORME_T-14.md` | Hecho |
+| — | T-15 | Panel de administrador e historial/reportes | `docs/informes/INFORME_T-15.md` | Hecho |
+| — | T-16 | Integración mismo-origen y endurecimiento HTTP | `docs/informes/INFORME_T-16.md` | Hecho |
 | — | T-17 | Pruebas E2E, Postman/Bruno, RNF-04 y reporte | `docs/informes/INFORME_T-17.md` | Pendiente |
 | — | T-18 | Respaldo/restauración, README final y demo | `docs/informes/INFORME_T-18.md` | Pendiente |
 
@@ -58,6 +58,7 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | 2026-12-09 | - | - | Sprint 6 (`T-03`-`T-05`): sesiones `HttpOnly` + CSRF, `argon2id`, usuarios/grupos, matriz de autorización, inventario y parámetros | Ejecutar `T-06` (solicitudes del alumno) |
 | 2026-12-09 | - | - | Sprint 6 (`T-06`-`T-07`): solicitudes, decisión docente, anulación, reasignación y caducidad por horas hábiles | Ejecutar `T-08` (entregas atómicas) |
 | 2026-12-09 | - | - | Sprint 6 (`T-08`-`T-10`): entregas atómicas, devoluciones/daños, revisión, incidencias, historial, reportes y matriz de 28 operaciones; 24/24 pruebas en verde | Iniciar Sprint 7 (`T-11`, frontend) tras autorización |
+| 2026-12-09 | - | - | Sprint 7 (`T-11`-`T-16`): frontend React completo por rol, integración mismo-origen con CSRF, pruebas RTL (22/22) y cabeceras de seguridad (backend 30/30); bug de foco en `Modal` corregido | Cerrar Sprint 8 (`T-17` y `T-18`, E2E, rendimiento y respaldo) tras autorización |
 
 ---
 

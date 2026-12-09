@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createApp } from '../app/create-app.js';
 import { parseEnv } from '../shared/config/env.js';
 import { systemClock } from '../shared/clock.js';
@@ -10,10 +13,19 @@ import { expirePendingRequests } from '../modules/requests/requests.service.js';
 
 const EXPIRY_INTERVAL_MS = 5 * 60_000;
 
+function resolveStaticDir(isProduction: boolean): string | null {
+  if (!isProduction) return null;
+
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const candidate = path.resolve(here, '..', '..', '..', 'frontend', 'dist');
+  return existsSync(path.join(candidate, 'index.html')) ? candidate : null;
+}
+
 function bootstrap(): void {
   const env = parseEnv(process.env);
   const logger = createLogger(env.LOG_LEVEL, env.NODE_ENV);
   const dbHealth = createPostgresHealthCheck(env.DATABASE_URL);
+  const isProduction = env.NODE_ENV === 'production';
 
   const prisma = getPrismaClient();
   const services: AppServices = {
@@ -27,10 +39,18 @@ function bootstrap(): void {
     },
   };
 
+  const staticDir = resolveStaticDir(isProduction);
+  if (isProduction && !staticDir) {
+    logger.warn({ path: 'frontend/dist' }, 'frontend_dist_not_found');
+  }
+
   const app = createApp({
     logger,
     checkDatabase: dbHealth.check,
     services,
+    staticDir,
+    allowedOrigin: env.FRONTEND_ORIGIN || null,
+    isProduction,
   });
 
   const runExpiryJob = (): void => {

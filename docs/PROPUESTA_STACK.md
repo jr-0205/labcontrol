@@ -1,5 +1,7 @@
 # LabControl — Propuesta de stack tecnológico
 
+> **Fe de erratas (2026-12-09, Sprint 6).** Este documento conserva la comparación histórica entre JWT y sesiones, pero la decisión vigente es **D-06: sesiones con cookie `HttpOnly` + almacén en PostgreSQL + token CSRF**. Toda mención a JWT como mecanismo implementado debe leerse como histórica: el backend, el frontend, el plan y las pruebas usan sesiones. La comparación de §8.1–§8.2 se mantiene como análisis; la implementación de referencia está en `docs/DECISIONES.md` (D-06) y `docs/PLAN_DESARROLLO.md` §4.1.
+
 ## 1. Metadatos
 
 | Campo | Contenido |
