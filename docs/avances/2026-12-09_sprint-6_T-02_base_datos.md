@@ -48,7 +48,7 @@ Traducir el modelo de datos aprobado (`PLAN_DESARROLLO.md` §3) a PostgreSQL con
 
 ## 5. Pendientes
 
-- [ ] Commit y push de `T-02`.
+- [x] Commit de `T-02` (`a76c55c`); push pendiente de autorización.
 - [ ] Autorización del equipo para iniciar `T-03` (auth, sesiones/CSRF, usuarios y grupos).
 
 ## 6. Próximo paso

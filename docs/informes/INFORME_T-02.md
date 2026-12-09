@@ -6,7 +6,7 @@
 | Módulo | Base de datos / Persistencia (Sprint 6) |
 | Fecha | 2026-12-09 |
 | Estado | Completada |
-| Commit | Pendiente de registrar tras el commit de `T-02` |
+| Commit | `a76c55c` |
 
 ## 1. Contexto y alcance
 
@@ -97,7 +97,7 @@
 - [x] Sembrador de demo ejecutable dos veces sin duplicar registros.
 - [x] Cliente Prisma y `UnitOfWork` disponibles para `T-03`+.
 - [x] Documentación actualizada (`INFORME_T-02.md`, `BITACORA.md`, `DECISIONES.md` D-16, `interacciones_ia.md`, `README.md`).
-- [ ] Commit realizado (se ejecuta al cerrar el informe).
+- [x] Commit realizado: `a76c55c`.
 
 ## 8. Riesgos y pendientes
 
