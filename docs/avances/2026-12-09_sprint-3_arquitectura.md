@@ -101,7 +101,7 @@ diagramas Mermaid válidos; solo crear docs/PROPUESTA_ARQUITECTURA.md.
 - Documento: `docs/PROPUESTA_ARQUITECTURA.md` v1.1
 - Decisión: `docs/DECISIONES.md` D-01
 - Interacción: `docs/interacciones_ia.md` IC-003
-- Commit: pendiente
+- Commit: `1b294a5`
 
 ## 9. Pendientes
 

@@ -199,7 +199,7 @@ docs/PROPUESTA_ARQUITECTURA.md.
 
 - Documento: `docs/PROPUESTA_ARQUITECTURA.md` v1.1
 - Avance: `docs/avances/2026-12-09_sprint-3_arquitectura.md`
-- Commit: pendiente
+- Commit: `1b294a5`
 
 ---
 
