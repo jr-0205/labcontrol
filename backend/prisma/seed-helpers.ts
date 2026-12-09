@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../src/shared/auth/password.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..');
@@ -11,10 +12,10 @@ if (existsSync(rootEnvFile)) {
 }
 
 /**
- * Hash temporal: la generación real con argon2id se implementa en T-03.
- * Nunca debe usarse como credencial válida.
+ * Contrasena conocida para los entornos de demostracion y pruebas (argon2id).
+ * No usar en produccion.
  */
-export const PLACEHOLDER_PASSWORD_HASH = 'PENDIENTE_T03_hash_no_utilizable';
+export const SEED_PASSWORD = 'Labcontrol123!';
 
 type Rol = 'ALUMNO' | 'DOCENTE' | 'ENCARGADO' | 'ADMIN';
 type TipoParametro = 'INT' | 'BOOLEAN' | 'STRING';
@@ -49,24 +50,26 @@ async function upsertUser(
   prisma: PrismaClient,
   nombre: string,
   email: string,
-  rol: Rol
+  rol: Rol,
+  passwordHash: string
 ): Promise<{ id: string }> {
   return prisma.usuario.upsert({
     where: { email },
-    update: { nombre, rol, activo: true },
-    create: { nombre, email, rol, passwordHash: PLACEHOLDER_PASSWORD_HASH },
+    update: { nombre, rol, activo: true, passwordHash },
+    create: { nombre, email, rol, passwordHash },
     select: { id: true },
   });
 }
 
 async function seedDataset(prisma: PrismaClient, target: SeedTarget): Promise<void> {
   const { emailDomain, codePrefix, groupName } = target;
+  const passwordHash = await hashPassword(SEED_PASSWORD);
 
-  const admin = await upsertUser(prisma, 'Ana Administradora', `admin@${emailDomain}`, 'ADMIN');
-  const docente = await upsertUser(prisma, 'Dario Docente', `docente@${emailDomain}`, 'DOCENTE');
-  const encargado = await upsertUser(prisma, 'Elena Encargada', `encargado@${emailDomain}`, 'ENCARGADO');
-  const alumno = await upsertUser(prisma, 'Alberto Alumno', `alumno@${emailDomain}`, 'ALUMNO');
-  const alumna = await upsertUser(prisma, 'Beatriz Alumna', `alumna@${emailDomain}`, 'ALUMNO');
+  const admin = await upsertUser(prisma, 'Ana Administradora', `admin@${emailDomain}`, 'ADMIN', passwordHash);
+  const docente = await upsertUser(prisma, 'Dario Docente', `docente@${emailDomain}`, 'DOCENTE', passwordHash);
+  const encargado = await upsertUser(prisma, 'Elena Encargada', `encargado@${emailDomain}`, 'ENCARGADO', passwordHash);
+  const alumno = await upsertUser(prisma, 'Alberto Alumno', `alumno@${emailDomain}`, 'ALUMNO', passwordHash);
+  const alumna = await upsertUser(prisma, 'Beatriz Alumna', `alumna@${emailDomain}`, 'ALUMNO', passwordHash);
 
   const grupo = await prisma.grupo.upsert({
     where: { nombre: groupName },
