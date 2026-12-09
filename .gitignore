@@ -46,3 +46,4 @@ desktop.ini
 .cache/
 .temp/
 tmp/
+.aider*

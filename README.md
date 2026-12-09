@@ -4,7 +4,7 @@ Aplicación web para administrar el inventario de los laboratorios y controlar e
 de equipos (laptops, proyectores, cables, herramientas).
 
 **Repositorio:** <https://github.com/jr-0205/labcontrol>
-**Estado:** Sprints 0–5 completados — siguiente: Sprint 6 (backend, tarea `T-01`).
+**Estado:** Sprints 0–5 completados y Sprint 6 en curso (`T-01` y `T-02` hechos) — siguiente: `T-03`.
 
 > Este README se reescribirá en el Sprint 8 con la instalación definitiva, variables de
 > entorno y usuarios de prueba. La versión actual describe el proyecto y cómo se documenta.
@@ -64,6 +64,6 @@ labcontrol/
 
 ## Próximos pasos
 
-1. Instalar y verificar PostgreSQL (nativo en Windows o vía Docker Compose opcional) como parte de `T-01`.
-2. Ejecutar el Sprint 6 (`T-01` a `T-10`) tarea por tarea con pruebas e informe en `docs/informes/`.
-3. Continuar con Sprint 7 (frontend e integración) y Sprint 8 (pruebas E2E, Postman y entrega final).
+1. Ejecutar `T-03` (auth con `argon2id`, sesiones `HttpOnly` + CSRF, usuarios y grupos) y continuar `T-04`…`T-10`.
+2. Completar el Sprint 7 (frontend e integración) y el Sprint 8 (pruebas E2E, Postman y entrega final).
+3. Mantener la base de datos con `npm run db:migrate` (dev) y `npm run db:migrate:test` (pruebas); sembrar con `npm run db:seed:demo`.

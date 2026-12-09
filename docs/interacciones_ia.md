@@ -25,6 +25,7 @@ con un subagente de OpenCode. La evidencia se conserva igual; solo cambia la her
 | IC-003 | 2026-12-09 | 3 | Propuesta de arquitectura | Subagente OpenCode | Ver entrada |
 | IC-004 | 2026-12-09 | 4 | Propuesta de stack tecnológico | Subagente OpenCode / Antigravity | Ver entrada |
 | IC-005 | 2026-12-09 | 5 | Plan de desarrollo (Sprint 5) | Antigravity | Ver entrada |
+| IC-006 | 2026-12-09 | 6 · T-02 | Modelo de datos, migraciones y sembradores | Subagente OpenCode | Ver entrada |
 
 ---
 
@@ -307,6 +308,60 @@ RN-01…RN-21 y 28 operaciones, y tareas pequeñas verificables (T-01…T-18) si
 
 - Documento: `docs/PLAN_DESARROLLO.md` v1.0
 - Avance: `docs/avances/2026-12-09_sprint-5_plan_desarrollo.md`
+
+---
+
+## IC-006 · Modelo de datos, migraciones y sembradores (T-02)
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 2026-12-09 |
+| Sprint / tarea | Sprint 6 · `T-02` |
+| Herramienta | Subagente de OpenCode |
+| Archivo generado | `backend/prisma/schema.prisma`, migración `20261209000000_init`, `backend/src/shared/database/*`, sembradores y pruebas |
+
+**Prompt enviado**
+
+```text
+Ejecuta exclusivamente la tarea T-02 del plan (docs/PLAN_DESARROLLO.md §7):
+traduce §3 a backend/prisma/schema.prisma, genera la migración inicial con
+uq_equipo_prestamo_activo (RN-16), CHECK constraints y permisos append-only de
+labcontrol_app en movimientos (RN-15); crea shared/database (cliente Prisma +
+UnitOfWork) y sembradores idempotentes seed-demo / seed-test. Aplica migraciones
+en labcontrol_dev y labcontrol_test, corre pruebas contra PostgreSQL real,
+respeta las decisiones D-01…D-16 y no avances a T-03 sin autorización.
+```
+
+**Resumen de la respuesta**
+
+- Esquema Prisma con 13 modelos y 8 enums, UUID con `gen_random_uuid()` y tablas/columnas en `snake_case`.
+- Migración `20261209000000_init` con `CHECK` de RN-03, RN-08 y RN-11, índice parcial `uq_equipo_prestamo_activo` (RN-16) y privilegios de `labcontrol_app` (RN-15).
+- Cliente Prisma, `UnitOfWork`, lanzador `run-prisma.mjs`, sembradores idempotentes y 6 pruebas de integración contra PostgreSQL real.
+
+**Evaluación propia**
+
+| Aspecto | Valoración | Comentario |
+|---|---|---|
+| ¿Respeta `PLAN_DESARROLLO.md` §3? | Sí | 13 tablas, enums, índices y permisos coinciden |
+| ¿Cubre las reglas? | Sí | RN-03, RN-08, RN-09, RN-11, RN-15 y RN-16 verificadas |
+| ¿Es reproducible? | Sí | `db:reset:test` recrea la base desde cero |
+| ¿Introduce supuestos? | Sí, documentados | UUID en BD y carpeta de migración con marca de tiempo (`D-16`) |
+
+**Correcciones solicitadas a la IA**
+
+1. Usar `gen_random_uuid()` en vez de `uuid()` de Prisma para permitir inserciones SQL y siembra determinista.
+2. Nombrar la migración con el formato `YYYYMMDDHHMMSS` que exige Prisma.
+3. Separar las pruebas por rol de conexión (migrador vs `labcontrol_app`) para probar los privilegios reales.
+
+**Decisión del equipo**
+
+- Aceptado con cambios. Se registra `D-16` y se deja `T-02` cerrada; se solicita autorización para `T-03`.
+
+**Evidencia**
+
+- Informe: `docs/informes/INFORME_T-02.md`
+- Avance: `docs/avances/2026-12-09_sprint-6_T-02_base_datos.md`
+- Migración: `backend/prisma/migrations/20261209000000_init/migration.sql`
 
 ---
 

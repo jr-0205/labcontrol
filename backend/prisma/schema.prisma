@@ -1,0 +1,301 @@
+// LabControl — modelo de datos (Sprint 5 §3, tarea T-02)
+// Convenciones: modelos PascalCase, tablas/columnas snake_case vía @@map/@map.
+// Identificadores UUID generados por PostgreSQL (gen_random_uuid(), PG 13+).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RolUsuario {
+  ALUMNO
+  DOCENTE
+  ENCARGADO
+  ADMIN
+}
+
+enum EstadoEquipo {
+  DISPONIBLE
+  PRESTADO
+  EN_REVISION
+  BAJA
+}
+
+enum EstadoSolicitud {
+  PENDIENTE
+  AUTORIZADA
+  RECHAZADA
+  CANCELADA
+  VENCIDA
+  EN_PRESTAMO
+  DEVUELTA
+  DEVUELTA_CON_DANO
+}
+
+enum EstadoPrestamo {
+  ACTIVO
+  CERRADO
+}
+
+enum EstadoDevolucionEquipo {
+  CONFORME
+  DANADO
+}
+
+enum SeveridadIncidencia {
+  BAJA
+  MEDIA
+  ALTA
+}
+
+enum TipoParametro {
+  INT
+  BOOLEAN
+  STRING
+}
+
+enum EntidadMovimiento {
+  SOLICITUD
+  EQUIPO
+  PRESTAMO
+  PARAMETRO
+}
+
+model Usuario {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre       String     @db.VarChar(120)
+  email        String     @unique @db.VarChar(160)
+  passwordHash String     @map("password_hash") @db.Text
+  rol          RolUsuario
+  activo       Boolean    @default(true)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sesiones               Sesion[]
+  gruposDocente          Grupo[]      @relation("GrupoDocente")
+  matriculas             Matricula[]
+  solicitudesAlumno      Solicitud[]  @relation("SolicitudAlumno")
+  solicitudesDocente     Solicitud[]  @relation("SolicitudDocente")
+  prestamosEntregados    Prestamo[]   @relation("PrestamoEntrega")
+  prestamosDevueltos     Prestamo[]   @relation("PrestamoDevolucion")
+  movimientos            Movimiento[]
+  incidenciasReportadas  Incidencia[] @relation("IncidenciaReportada")
+  incidenciasValidadas   Incidencia[] @relation("IncidenciaValidada")
+  parametrosActualizados Parametro[]
+
+  @@map("usuarios")
+}
+
+model Sesion {
+  id              String   @id @db.VarChar(128)
+  usuarioId       String   @map("usuario_id") @db.Uuid
+  csrfToken       String   @map("csrf_token") @db.VarChar(128)
+  creadoEn        DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
+  ultimaActividad DateTime @default(now()) @map("ultima_actividad") @db.Timestamptz(6)
+  expiraEn        DateTime @map("expira_en") @db.Timestamptz(6)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([expiraEn])
+  @@map("sesiones")
+}
+
+model Grupo {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre    String   @unique @db.VarChar(80)
+  docenteId String   @map("docente_id") @db.Uuid
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  docente     Usuario     @relation("GrupoDocente", fields: [docenteId], references: [id])
+  matriculas  Matricula[]
+  solicitudes Solicitud[]
+
+  @@index([docenteId])
+  @@map("grupos")
+}
+
+model Matricula {
+  grupoId   String   @map("grupo_id") @db.Uuid
+  alumnoId  String   @map("alumno_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  grupo  Grupo   @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  alumno Usuario @relation(fields: [alumnoId], references: [id], onDelete: Cascade)
+
+  @@id([grupoId, alumnoId])
+  @@index([alumnoId])
+  @@map("matriculas")
+}
+
+model Categoria {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre      String   @unique @db.VarChar(80)
+  descripcion String?  @db.Text
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  equipos Equipo[]
+
+  @@map("categorias")
+}
+
+model Equipo {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigoInventario String       @unique @map("codigo_inventario") @db.VarChar(50)
+  nombre           String       @db.VarChar(120)
+  descripcion      String?      @db.Text
+  categoriaId      String       @map("categoria_id") @db.Uuid
+  estado           EstadoEquipo @default(DISPONIBLE)
+  activo           Boolean      @default(true)
+  motivoBaja       String?      @map("motivo_baja") @db.Text
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  categoria         Categoria          @relation(fields: [categoriaId], references: [id])
+  solicitudDetalles SolicitudDetalle[]
+  prestamoDetalles  PrestamoDetalle[]
+  incidencias       Incidencia[]
+
+  @@index([categoriaId, estado])
+  @@map("equipos")
+}
+
+model Solicitud {
+  id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alumnoId                String          @map("alumno_id") @db.Uuid
+  grupoId                 String          @map("grupo_id") @db.Uuid
+  docenteId               String          @map("docente_id") @db.Uuid
+  estado                  EstadoSolicitud @default(PENDIENTE)
+  motivo                  String          @db.Text
+  fechaSolicitud          DateTime        @map("fecha_solicitud") @db.Timestamptz(6)
+  fechaDevolucionPrevista DateTime        @map("fecha_devolucion_prevista") @db.Timestamptz(6)
+  observacionDecision     String?         @map("observacion_decision") @db.Text
+  decididoEn              DateTime?       @map("decidido_en") @db.Timestamptz(6)
+  createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  alumno   Usuario            @relation("SolicitudAlumno", fields: [alumnoId], references: [id])
+  docente  Usuario            @relation("SolicitudDocente", fields: [docenteId], references: [id])
+  grupo    Grupo              @relation(fields: [grupoId], references: [id])
+  detalles SolicitudDetalle[]
+  prestamo Prestamo?
+
+  @@index([alumnoId, estado])
+  @@index([docenteId, estado])
+  @@index([estado, fechaSolicitud])
+  @@map("solicitudes")
+}
+
+model SolicitudDetalle {
+  solicitudId String @map("solicitud_id") @db.Uuid
+  equipoId    String @map("equipo_id") @db.Uuid
+
+  solicitud Solicitud @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  equipo    Equipo    @relation(fields: [equipoId], references: [id])
+
+  @@id([solicitudId, equipoId])
+  @@map("solicitud_detalles")
+}
+
+model Prestamo {
+  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  solicitudId           String         @unique @map("solicitud_id") @db.Uuid
+  encargadoEntregaId    String         @map("encargado_entrega_id") @db.Uuid
+  encargadoDevolucionId String?        @map("encargado_devolucion_id") @db.Uuid
+  fechaEntrega          DateTime       @map("fecha_entrega") @db.Timestamptz(6)
+  fechaDevolucionReal   DateTime?      @map("fecha_devolucion_real") @db.Timestamptz(6)
+  estado                EstadoPrestamo @default(ACTIVO)
+  atrasado              Boolean        @default(false)
+  observacionDevolucion String?        @map("observacion_devolucion") @db.Text
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  solicitud           Solicitud         @relation(fields: [solicitudId], references: [id])
+  encargadoEntrega    Usuario           @relation("PrestamoEntrega", fields: [encargadoEntregaId], references: [id])
+  encargadoDevolucion Usuario?          @relation("PrestamoDevolucion", fields: [encargadoDevolucionId], references: [id])
+  detalles            PrestamoDetalle[]
+  incidencias         Incidencia[]
+
+  @@index([estado])
+  @@map("prestamos")
+}
+
+model PrestamoDetalle {
+  prestamoId       String                  @map("prestamo_id") @db.Uuid
+  equipoId         String                  @map("equipo_id") @db.Uuid
+  estadoDevolucion EstadoDevolucionEquipo? @map("estado_devolucion")
+  observacion      String?                 @db.Text
+  activo           Boolean                 @default(true)
+
+  prestamo Prestamo @relation(fields: [prestamoId], references: [id], onDelete: Cascade)
+  equipo   Equipo   @relation(fields: [equipoId], references: [id])
+
+  @@id([prestamoId, equipoId])
+  @@map("prestamo_detalles")
+}
+
+model Movimiento {
+  id                   String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entidad              EntidadMovimiento
+  entidadId            String            @map("entidad_id") @db.VarChar(64)
+  estadoAnterior       String?           @map("estado_anterior") @db.VarChar(60)
+  estadoNuevo          String            @map("estado_nuevo") @db.VarChar(60)
+  usuarioId            String?           @map("usuario_id") @db.Uuid
+  esSistema            Boolean           @default(false) @map("es_sistema")
+  fecha                DateTime          @default(now()) @db.Timestamptz(6)
+  observacion          String?           @db.Text
+  movimientoAnteriorId String?           @map("movimiento_anterior_id") @db.Uuid
+
+  usuario            Usuario?     @relation(fields: [usuarioId], references: [id])
+  movimientoAnterior Movimiento?  @relation("MovimientoCorreccion", fields: [movimientoAnteriorId], references: [id])
+  correcciones       Movimiento[] @relation("MovimientoCorreccion")
+
+  @@index([entidad, entidadId, fecha])
+  @@index([usuarioId, fecha])
+  @@map("movimientos")
+}
+
+model Incidencia {
+  id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  equipoId              String              @map("equipo_id") @db.Uuid
+  prestamoId            String?             @map("prestamo_id") @db.Uuid
+  reportadoPorId        String              @map("reportado_por_id") @db.Uuid
+  validadaPorId         String?             @map("validada_por_id") @db.Uuid
+  descripcion           String              @db.Text
+  severidad             SeveridadIncidencia
+  validada              Boolean             @default(false)
+  observacionValidacion String?             @map("observacion_validacion") @db.Text
+  fecha                 DateTime            @default(now()) @db.Timestamptz(6)
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  equipo       Equipo    @relation(fields: [equipoId], references: [id])
+  prestamo     Prestamo? @relation(fields: [prestamoId], references: [id])
+  reportadoPor Usuario   @relation("IncidenciaReportada", fields: [reportadoPorId], references: [id])
+  validadaPor  Usuario?  @relation("IncidenciaValidada", fields: [validadaPorId], references: [id])
+
+  @@index([equipoId, validada])
+  @@index([reportadoPorId])
+  @@map("incidencias")
+}
+
+model Parametro {
+  clave            String        @id @db.VarChar(60)
+  valor            String        @db.VarChar(120)
+  tipo             TipoParametro
+  descripcion      String        @db.Text
+  actualizadoPorId String        @map("actualizado_por_id") @db.Uuid
+  actualizadoEn    DateTime      @map("actualizado_en") @db.Timestamptz(6)
+
+  actualizadoPor Usuario @relation(fields: [actualizadoPorId], references: [id])
+
+  @@map("parametros")
+}

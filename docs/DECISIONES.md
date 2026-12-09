@@ -187,6 +187,18 @@ Formato tipo ADR ligero: contexto → opciones → decisión → justificación 
 | Consecuencias | Debe verificarse la instalación nativa en Windows al iniciar el Sprint 6 (`T-01`/`T-03`). |
 | Evidencia | `docs/PROPUESTA_STACK.md` §8.6 y §14.11; `docs/ANALISIS_PROBLEMA.md` RNF-02 |
 
+### D-16 · UUID en base de datos y migración inicial con SQL personalizado
+
+| Campo | Contenido |
+|---|---|
+| Estado | Aceptada (2026-12-09) |
+| Contexto | `T-02` requiere identificadores UUID, sembradores idempotentes, inserciones SQL directas en pruebas y restricciones que el esquema Prisma no expresa (`CHECK`, índice parcial único, permisos append-only). Un `@default(uuid())` del cliente obligaría a suministrar el `id` en cada inserción SQL. |
+| Opciones | (a) `@default(uuid())` generado por Prisma + restricciones solo del lado de la aplicación · (b) `@default(dbgenerated("gen_random_uuid()"))` + migración SQL ampliada a mano |
+| Decisión | (b). Los `id` UUID se generan en PostgreSQL con `gen_random_uuid()` (PG 13+); la migración `20261209000000_init` incorpora `CHECK`, el índice parcial `uq_equipo_prestamo_activo`, los permisos de `labcontrol_app` y conserva el nombre con marca de tiempo que exige Prisma. |
+| Justificación | Permite inserciones directas y siembra determinista sin calcular UUID en el cliente, refuerza las reglas RN-03, RN-08, RN-11, RN-15 y RN-16 en la base y evita depender solo de validaciones de aplicación. |
+| Consecuencias | Se requiere PostgreSQL 13 o superior. El SQL personalizado debe mantenerse a mano; para cambios futuros se usará `prisma migrate diff` más edición controlada, no `migrate dev` a ciegas, para no perder esas restricciones. |
+| Evidencia | `backend/prisma/migrations/20261209000000_init/migration.sql`; `docs/informes/INFORME_T-02.md` §4 y §6 |
+
 ---
 
 ## 2. Decisiones de gobernanza (Sprint 2)

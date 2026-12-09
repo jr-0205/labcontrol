@@ -25,7 +25,7 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | Fecha | Tarea | Módulo | Informe | Estado |
 |---|---|---|---|---|
 | 2026-12-09 | T-01 | Configuración y verificación PostgreSQL | `docs/informes/INFORME_T-01.md` | Hecho |
-| — | T-02 | Base de datos y migraciones | `docs/informes/INFORME_T-02.md` | Pendiente |
+| 2026-12-09 | T-02 | Base de datos y migraciones | `docs/informes/INFORME_T-02.md` | Hecho |
 | — | T-03 | Auth (sesiones/CSRF), usuarios y grupos | `docs/informes/INFORME_T-03.md` | Pendiente |
 | — | T-04 | Inventario y puerto de historial | `docs/informes/INFORME_T-04.md` | Pendiente |
 | — | T-05 | Disponibilidad y parámetros | `docs/informes/INFORME_T-05.md` | Pendiente |
@@ -54,6 +54,7 @@ archivo dentro de `docs/`. Se actualiza al cerrar cada sesión de trabajo.
 | 2026-12-09 | — | — | Sprint 4: stack aprobado (D-02…D-07, D-12…D-15), JWT refutado a favor de sesiones HttpOnly y 8 inconsistencias corregidas | Elaborar plan de desarrollo (Sprint 5) |
 | 2026-12-09 | — | — | Sprint 5: plan de desarrollo cerrado (`PLAN_DESARROLLO.md`: modelo BD, 37 endpoints, pantallas, matriz RN-01…RN-21 y tareas T-01…T-18) | Iniciar Sprint 6 con T-01 tras autorización |
 | 2026-12-09 | — | — | Sprint 6 (`T-01`): monorepo configurado, PostgreSQL 16.16 instalado y `/api/health` verificado en vivo | Ejecutar `T-02` (modelo Prisma y migraciones) tras autorización |
+| 2026-12-09 | — | — | Sprint 6 (`T-02`): esquema Prisma (13 modelos), migración con `CHECK` e índice `uq_equipo_prestamo_activo`, permisos append-only, `UnitOfWork`, sembradores idempotentes y 14/14 pruebas en verde | Ejecutar `T-03` (auth, sesiones/CSRF, usuarios y grupos) tras autorización |
 
 ---
 
